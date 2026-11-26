@@ -1,0 +1,89 @@
+{
+  "info": {
+    "name": "LAME Libreville - API REST Résultats (Projet 7)",
+    "_postman_id": "7a8b9c0d-1111-4444-8888-202600000007",
+    "description": "Collection Postman pour l'extension E2 : API REST de consultation des résultats d'analyses médicales (Basic Auth).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "patientUser", "value": "patient1" },
+    { "key": "patientPassword", "value": "Labo2026!" },
+    { "key": "staffUser", "value": "biologiste" },
+    { "key": "staffPassword", "value": "Labo2026!" }
+  ],
+  "item": [
+    {
+      "name": "1. Mes résultats (Patient connecté - E2)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            { "key": "username", "value": "{{patientUser}}", "type": "string" },
+            { "key": "password", "value": "{{patientPassword}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/resultats/mes-resultats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "resultats", "mes-resultats"]
+        }
+      }
+    },
+    {
+      "name": "2. Résultats d'une demande par référence (Patient)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            { "key": "username", "value": "{{patientUser}}", "type": "string" },
+            { "key": "password", "value": "{{patientPassword}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/demandes/DEM-2026-0001/resultats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "demandes", "DEM-2026-0001", "resultats"]
+        }
+      }
+    },
+    {
+      "name": "3. Résultats d'un patient par code (Biologiste)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            { "key": "username", "value": "{{staffUser}}", "type": "string" },
+            { "key": "password", "value": "{{staffPassword}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/patients/PAT-2026-0002/resultats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "patients", "PAT-2026-0002", "resultats"]
+        }
+      }
+    },
+    {
+      "name": "4. Contrôle d'accès - Tentative accès dossier d'un autre patient (403 attendu)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            { "key": "username", "value": "{{patientUser}}", "type": "string" },
+            { "key": "password", "value": "{{patientPassword}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/demandes/DEM-2026-0002/resultats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "demandes", "DEM-2026-0002", "resultats"]
+        }
+      }
+    }
+  ]
+}
