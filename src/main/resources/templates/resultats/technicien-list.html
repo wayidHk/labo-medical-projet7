@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Saisie technique des résultats')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container-fluid px-4 py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="mb-3">
+        <h2 class="fw-bold mb-0"><i class="bi bi-pencil-square text-warning me-2"></i>Espace Technicien — Demandes à traiter (F3)</h2>
+        <p class="text-muted mb-0">Demandes au statut Reçu ou En cours nécessitant une saisie de résultats</p>
+    </div>
+
+    <div class="card sidebar-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Référence</th>
+                    <th>Patient</th>
+                    <th>Date demande</th>
+                    <th>Progression</th>
+                    <th>Statut</th>
+                    <th class="text-end">Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(demandes)}">
+                    <td colspan="6" class="text-center text-muted py-4">Aucune demande en attente de saisie technique.</td>
+                </tr>
+                <tr th:each="d : ${demandes}">
+                    <td class="fw-semibold" th:text="${d.reference}"></td>
+                    <td th:text="${d.patient.nomComplet}"></td>
+                    <td th:text="${#temporals.format(d.dateDemande, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${d.nombreResultatsValides} + ' / ' + ${#lists.size(d.resultats)} + ' validé(s)'"></td>
+                    <td><span class="badge" th:classappend="'badge-statut-' + ${d.statut.name()}" th:text="${d.statut.libelle}"></span></td>
+                    <td class="text-end">
+                        <a th:href="@{/resultats/technicien/demande/{id}(id=${d.id})}" class="btn btn-sm btn-warning">
+                            <i class="bi bi-pencil me-1"></i>Saisir les résultats
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

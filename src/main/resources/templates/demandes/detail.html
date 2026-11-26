@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Détail de la demande')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container-fluid px-4 py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <h2 class="fw-bold mb-0">
+                Demande <span th:text="${demande.reference}">DEM</span>
+                <span class="badge ms-2" th:classappend="'badge-statut-' + ${demande.statut.name()}" th:text="${demande.statut.libelle}"></span>
+            </h2>
+            <p class="text-muted mb-0">
+                Patient : <a th:href="@{/patients/{id}(id=${demande.patient.id})}" th:text="${demande.patient.nomComplet}"></a>
+                (<span th:text="${demande.patient.codePatient}"></span>)
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/resultats/technicien/demande/{id}(id=${demande.id})}" class="btn btn-outline-warning"
+               sec:authorize="hasAnyRole('ADMIN','TECHNICIEN')">
+                <i class="bi bi-pencil-square me-1"></i>Saisir résultats
+            </a>
+            <a th:href="@{/resultats/biologiste/demande/{id}(id=${demande.id})}" class="btn btn-outline-info"
+               sec:authorize="hasAnyRole('ADMIN','BIOLOGISTE')">
+                <i class="bi bi-check2-circle me-1"></i>Valider résultats
+            </a>
+            <a th:if="${demande.tousResultatsValides}" th:href="@{/demandes/{id}/compte-rendu(id=${demande.id})}" class="btn btn-outline-primary">
+                <i class="bi bi-printer me-1"></i>Compte rendu HTML
+            </a>
+            <a th:if="${demande.tousResultatsValides}" th:href="@{/demandes/{id}/compte-rendu/pdf(id=${demande.id})}" class="btn btn-danger">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Télécharger PDF
+            </a>
+            <form th:if="${demande.statut.name() != 'REMIS'}"
+                  th:action="@{/demandes/{id}/remettre(id=${demande.id})}" method="post" class="d-inline"
+                  sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')">
+                <button type="submit" class="btn btn-success"
+                        th:disabled="${!demande.tousResultatsValides}"
+                        th:title="${demande.tousResultatsValides ? 'Remettre officiellement le compte rendu' : 'Règle R3 : tous les résultats doivent être validés avant remise'}">
+                    <i class="bi bi-send-check me-1"></i>Remettre au patient (R3)
+                </button>
+            </form>
+            <a th:if="${demande.facture != null}" th:href="@{/factures/{id}(id=${demande.facture.id})}"
+               class="btn btn-outline-dark" sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')">
+                <i class="bi bi-receipt me-1"></i>Facture <span th:text="${demande.facture.numero}"></span>
+            </a>
+            <a th:href="@{/demandes}" class="btn btn-secondary">Retour</a>
+        </div>
+    </div>
+
+    <div th:if="${!demande.tousResultatsValides}" class="alert alert-warning">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        <strong>Règle R3 :</strong>
+        <span th:text="${demande.nombreResultatsValides} + ' sur ' + ${#lists.size(demande.resultats)} + ' résultat(s) validé(s).'"></span>
+        Le compte rendu ne pourra être édité et remis qu'après validation biologique complète.
+    </div>
+
+    <div class="card sidebar-card">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">Analyses et état des résultats</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Code</th>
+                    <th>Analyse</th>
+                    <th>Résultat</th>
+                    <th>Valeurs de référence</th>
+                    <th>Alerte (R2)</th>
+                    <th>Validation (R1)</th>
+                    <th>Interprétation biologiste</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${demande.resultats}" th:classappend="${r.anormal} ? 'table-anormal'">
+                    <td class="fw-semibold" th:text="${r.analyse.code}"></td>
+                    <td th:text="${r.analyse.libelle}"></td>
+                    <td class="fw-bold">
+                        <span th:if="${r.valeurNumerique != null}" th:text="${r.valeurNumerique} + ' ' + (${r.unite ?: ''})"></span>
+                        <span th:if="${r.valeurNumerique == null and r.valeurTexte != null}" th:text="${r.valeurTexte}"></span>
+                        <span th:if="${!r.saisi}" class="text-muted fst-italic">En attente de saisie</span>
+                    </td>
+                    <td>
+                        <span th:if="${r.borneMinSnapshot != null and r.borneMaxSnapshot != null}"
+                              th:text="${r.borneMinSnapshot} + ' - ' + ${r.borneMaxSnapshot} + ' ' + (${r.unite ?: ''})"></span>
+                        <span th:if="${r.borneMinSnapshot == null}" class="text-muted">-</span>
+                    </td>
+                    <td>
+                        <span th:if="${r.anormal}" class="badge bg-danger">ANORMAL (<span th:text="${r.niveauAlerte.libelle}"></span>)</span>
+                        <span th:if="${!r.anormal and r.saisi}" class="badge bg-success">Normal</span>
+                        <span th:if="${!r.saisi}" class="text-muted">-</span>
+                    </td>
+                    <td>
+                        <span th:if="${r.valide}" class="badge bg-primary"><i class="bi bi-lock-fill me-1"></i>Validé</span>
+                        <span th:unless="${r.valide}" class="badge bg-secondary">Non validé</span>
+                    </td>
+                    <td th:text="${r.interpretationBiologiste ?: '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

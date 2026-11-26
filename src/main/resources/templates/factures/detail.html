@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Facture ' + ${facture.numero})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-0">Facture <span th:text="${facture.numero}"></span></h2>
+            <p class="text-muted mb-0">Patient : <strong th:text="${facture.demandeAnalyse.patient.nomComplet}"></strong></p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:if="${facture.statutPaiement.name() != 'PAYEE'}" th:href="@{/factures/{id}/paiement(id=${facture.id})}" class="btn btn-success">
+                <i class="bi bi-cash-coin me-1"></i>Enregistrer un paiement
+            </a>
+            <a th:href="@{/factures/{id}/recu(id=${facture.id})}" class="btn btn-outline-primary"><i class="bi bi-printer me-1"></i>Reçu imprimable</a>
+            <a th:href="@{/factures/{id}/pdf(id=${facture.id})}" class="btn btn-danger"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</a>
+            <a th:href="@{/factures}" class="btn btn-secondary">Retour</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="card sidebar-card p-3">
+                <h5 class="fw-bold border-bottom pb-2">Résumé financier</h5>
+                <dl class="row mb-0">
+                    <dt class="col-6">Date d'émission</dt>
+                    <dd class="col-6" th:text="${#temporals.format(facture.dateEmission, 'dd/MM/yyyy HH:mm')}"></dd>
+                    <dt class="col-6">Montant total</dt>
+                    <dd class="col-6 fw-bold" th:text="${#numbers.formatDecimal(facture.montantTotal, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></dd>
+                    <dt class="col-6">Montant payé</dt>
+                    <dd class="col-6 text-success fw-bold" th:text="${#numbers.formatDecimal(facture.montantPaye, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></dd>
+                    <dt class="col-6">Reste à payer</dt>
+                    <dd class="col-6 text-danger fw-bold" th:text="${#numbers.formatDecimal(facture.resteAPayer, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></dd>
+                    <dt class="col-6">Statut</dt>
+                    <dd class="col-6"><span class="badge bg-dark" th:text="${facture.statutPaiement.libelle}"></span></dd>
+                    <dt class="col-6">Dernier mode</dt>
+                    <dd class="col-6" th:text="${facture.modePaiement != null ? facture.modePaiement.libelle : '-'}"></dd>
+                </dl>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="card sidebar-card">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Détail des analyses facturées</h5>
+                </div>
+                <table class="table mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Code</th>
+                        <th>Analyse</th>
+                        <th class="text-end">Tarif</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${facture.demandeAnalyse.resultats}">
+                        <td th:text="${r.analyse.code}"></td>
+                        <td th:text="${r.analyse.libelle}"></td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(r.analyse.tarif, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,75 @@
+:root {
+    --lame-primary: #0d47a1;
+    --lame-secondary: #00796b;
+    --lame-bg: #f4f7fb;
+}
+
+body {
+    background-color: var(--lame-bg);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar-lame {
+    background: linear-gradient(135deg, #0d47a1 0%, #00695c 100%);
+}
+
+.sidebar-card {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 10px rgba(13, 71, 161, 0.08);
+}
+
+.kpi-card {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+}
+
+.table-anormal {
+    background-color: #ffebee !important;
+}
+
+.badge-statut-RECU {
+    background-color: #6c757d;
+}
+
+.badge-statut-EN_COURS {
+    background-color: #f57c00;
+    color: #fff;
+}
+
+.badge-statut-VALIDE {
+    background-color: #0288d1;
+}
+
+.badge-statut-REMIS {
+    background-color: #2e7d32;
+}
+
+.print-sheet {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+@media print {
+    body {
+        background: #fff !important;
+    }
+    .no-print {
+        display: none !important;
+    }
+    .print-sheet {
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+}

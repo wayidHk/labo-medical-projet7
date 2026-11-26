@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Journal d\'audit')}"> </head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container-fluid px-4 py-4">
+    <div class="mb-3">
+        <h2 class="fw-bold mb-0"><i class="bi bi-journal-text text-primary me-2"></i>Journal des actions (S8)</h2>
+        <p class="text-muted mb-0">Traçabilité complète (qui, quoi, quand) des opérations sensibles</p>
+    </div>
+
+    <form th:action="@{/journal}" method="get" class="card sidebar-card p-3 mb-3">
+        <div class="row g-2">
+            <div class="col-md-5">
+                <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Filtrer par utilisateur, action, entité ou détail...">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">Rechercher</button>
+                <a th:href="@{/journal}" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card sidebar-card">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Date / Heure</th>
+                    <th>Utilisateur</th>
+                    <th>Action</th>
+                    <th>Entité</th>
+                    <th>Détails</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${journalPage.empty}">
+                    <td colspan="5" class="text-center text-muted py-4">Aucune entrée trouvée.</td>
+                </tr>
+                <tr th:each="j : ${journalPage.content}">
+                    <td class="text-nowrap small" th:text="${#temporals.format(j.dateAction, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                    <td class="fw-semibold" th:text="${j.utilisateur}"></td>
+                    <td><span class="badge bg-light text-dark border" th:text="${j.action}"></span></td>
+                    <td class="small" th:text="${j.entite} + (${j.entiteId != null ? ' #' + j.entiteId : ''})"></td>
+                    <td class="small" th:text="${j.details}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center" th:if="${journalPage.totalPages > 1}">
+            <span class="small text-muted" th:text="'Page ' + (${journalPage.number} + 1) + ' sur ' + ${journalPage.totalPages}"></span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" th:classappend="${journalPage.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/journal(q=${q}, page=${journalPage.number - 1})}">Précédent</a>
+                </li>
+                <li class="page-item" th:classappend="${journalPage.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/journal(q=${q}, page=${journalPage.number + 1})}">Suivant</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${edition} ? 'Modifier patient' : 'Nouveau patient')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card sidebar-card mx-auto" style="max-width: 780px;">
+        <div class="card-header bg-white py-3">
+            <h4 class="mb-0 fw-bold" th:text="${edition} ? 'Modifier le dossier patient' : 'Enregistrer un nouveau patient'">Patient</h4>
+        </div>
+        <div class="card-body p-4">
+            <form th:action="${edition} ? @{/patients/{id}(id=${patientForm.id})} : @{/patients}"
+                  th:object="${patientForm}" method="post" novalidate>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Nom *</label>
+                        <input type="text" th:field="*{nom}" class="form-control" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{nom}">Erreur</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Prénom *</label>
+                        <input type="text" th:field="*{prenom}" class="form-control" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{prenom}">Erreur</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Date de naissance *</label>
+                        <input type="date" th:field="*{dateNaissance}" class="form-control" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{dateNaissance}">Erreur</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Sexe *</label>
+                        <select th:field="*{sexe}" class="form-select" th:errorclass="is-invalid">
+                            <option value="">-- Choisir --</option>
+                            <option th:each="s : ${sexes}" th:value="${s}" th:text="${s.libelle}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{sexe}">Erreur</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Téléphone *</label>
+                        <input type="text" th:field="*{telephone}" class="form-control" placeholder="+241 07..." th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{telephone}">Erreur</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Adresse e-mail</label>
+                        <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{email}">Erreur</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Compte portail patient (optionnel)</label>
+                        <select th:field="*{utilisateurId}" class="form-select">
+                            <option value="">-- Aucun compte lié --</option>
+                            <option th:each="u : ${comptesPatients}" th:value="${u.id}"
+                                    th:text="${u.username} + ' (' + ${u.nomComplet} + ')'"></option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Adresse postale / Quartier</label>
+                        <input type="text" th:field="*{adresse}" class="form-control" placeholder="Ex. Quartier Louis, Libreville" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{adresse}">Erreur</div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Enregistrer</button>
+                    <a th:href="@{/patients}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
