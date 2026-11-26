@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Encaissement facture')}"> </head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card sidebar-card mx-auto" style="max-width: 600px;">
+        <div class="card-header bg-white py-3">
+            <h4 class="mb-0 fw-bold">Encaisser la facture <span th:text="${facture.numero}"></span></h4>
+        </div>
+        <div class="card-body p-4">
+            <p class="mb-3">
+                Patient : <strong th:text="${facture.demandeAnalyse.patient.nomComplet}"></strong><br>
+                Reste à payer : <strong class="text-danger" th:text="${#numbers.formatDecimal(facture.resteAPayer, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></strong>
+            </p>
+            <form th:action="@{/factures/{id}/paiement(id=${facture.id})}" th:object="${paiementForm}" method="post" novalidate>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Montant encaissé (FCFA) *</label>
+                    <input type="number" step="100" th:field="*{montant}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{montant}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Mode de paiement *</label>
+                    <select th:field="*{modePaiement}" class="form-select" th:errorclass="is-invalid">
+                        <option value="">-- Choisir --</option>
+                        <option th:each="m : ${modesPaiement}" th:value="${m}" th:text="${m.libelle}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{modePaiement}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Observations</label>
+                    <input type="text" th:field="*{observations}" class="form-control" placeholder="Référence transaction Airtel/Moov Money...">
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check2-circle me-1"></i>Valider l'encaissement</button>
+                    <a th:href="@{/factures/{id}(id=${facture.id})}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Saisie des résultats')}"> </head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container-fluid px-4 py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-0">Saisie technique — <span th:text="${demande.reference}"></span></h2>
+            <p class="text-muted mb-0">
+                Patient : <strong th:text="${demande.patient.nomComplet}"></strong>
+                (<span th:text="${demande.patient.sexe.libelle}"></span>, <span th:text="${demande.patient.age}"></span> ans)
+            </p>
+        </div>
+        <a th:href="@{/resultats/technicien}" class="btn btn-outline-secondary">Retour à la liste</a>
+    </div>
+
+    <div class="alert alert-info small">
+        <i class="bi bi-shield-check me-1"></i>
+        <strong>Règles R1 &amp; R2 :</strong> Les valeurs saisies hors plage de référence sont automatiquement marquées <strong>ANORMALES</strong>.
+        Tout résultat déjà validé par un biologiste est verrouillé et non modifiable.
+    </div>
+
+    <form th:action="@{/resultats/technicien/demande/{id}(id=${demande.id})}" th:object="${batchForm}" method="post" class="card sidebar-card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Analyse</th>
+                    <th>Plage de référence</th>
+                    <th style="width: 170px;">Valeur numérique</th>
+                    <th style="width: 220px;">Valeur texte / Observation</th>
+                    <th>Commentaire technique</th>
+                    <th>État</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item, stat : *{resultats}" th:classappend="${item.anormal} ? 'table-anormal'">
+                    <td>
+                        <input type="hidden" th:field="*{resultats[__${stat.index}__].resultatId}">
+                        <input type="hidden" th:field="*{resultats[__${stat.index}__].analyseCode}">
+                        <input type="hidden" th:field="*{resultats[__${stat.index}__].analyseLibelle}">
+                        <input type="hidden" th:field="*{resultats[__${stat.index}__].unite}">
+                        <input type="hidden" th:field="*{resultats[__${stat.index}__].borneMin}">
+                        <input type="hidden" th:field="*{resultats[__${stat.index}__].borneMax}">
+                        <input type="hidden" th:field="*{resultats[__${stat.index}__].valide}">
+                        <input type="hidden" th:field="*{resultats[__${stat.index}__].anormal}">
+                        <strong th:text="${item.analyseCode}"></strong>
+                        <div class="small" th:text="${item.analyseLibelle}"></div>
+                    </td>
+                    <td class="small">
+                        <span th:if="${item.borneMin != null and item.borneMax != null}"
+                              th:text="${item.borneMin} + ' à ' + ${item.borneMax} + ' ' + (${item.unite ?: ''})"></span>
+                        <span th:if="${item.borneMin == null}" class="text-muted">-</span>
+                    </td>
+                    <td>
+                        <div class="input-group input-group-sm">
+                            <input type="number" step="0.001" th:field="*{resultats[__${stat.index}__].valeurNumerique}"
+                                   class="form-control" th:readonly="${item.valide}">
+                            <span class="input-group-text" th:if="${item.unite != null}" th:text="${item.unite}"></span>
+                        </div>
+                    </td>
+                    <td>
+                        <input type="text" th:field="*{resultats[__${stat.index}__].valeurTexte}"
+                               class="form-control form-control-sm" placeholder="Optionnel si numérique" th:readonly="${item.valide}">
+                    </td>
+                    <td>
+                        <input type="text" th:field="*{resultats[__${stat.index}__].commentaireTechnique}"
+                               class="form-control form-control-sm" th:readonly="${item.valide}">
+                    </td>
+                    <td>
+                        <span th:if="${item.valide}" class="badge bg-primary"><i class="bi bi-lock-fill me-1"></i>Validé (R1)</span>
+                        <span th:if="${!item.valide and item.anormal}" class="badge bg-danger">Anormal (R2)</span>
+                        <span th:if="${!item.valide and !item.anormal}" class="badge bg-secondary">Modifiable</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-end gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Enregistrer les résultats saisis</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

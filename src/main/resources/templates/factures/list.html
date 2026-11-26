@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Facturation')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container-fluid px-4 py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="mb-3">
+        <h2 class="fw-bold mb-0"><i class="bi bi-receipt text-primary me-2"></i>Facturation des analyses (F8)</h2>
+    </div>
+
+    <form th:action="@{/factures}" method="get" class="card sidebar-card p-3 mb-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <input type="text" name="q" th:value="${q}" class="form-control" placeholder="N° facture FAC-..., demande DEM-... ou nom patient...">
+            </div>
+            <div class="col-md-3">
+                <select name="statut" class="form-select">
+                    <option value="">Tous les statuts</option>
+                    <option th:each="s : ${statuts}" th:value="${s}" th:text="${s.libelle}" th:selected="${s == statut}"></option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Filtrer</button>
+                <a th:href="@{/factures}" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card sidebar-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>N° Facture</th>
+                    <th>Demande</th>
+                    <th>Patient</th>
+                    <th>Total</th>
+                    <th>Payé</th>
+                    <th>Reste</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${facturesPage.empty}">
+                    <td colspan="8" class="text-center text-muted py-4">Aucune facture trouvée.</td>
+                </tr>
+                <tr th:each="f : ${facturesPage.content}">
+                    <td class="fw-semibold" th:text="${f.numero}"></td>
+                    <td><a th:href="@{/demandes/{id}(id=${f.demandeAnalyse.id})}" th:text="${f.demandeAnalyse.reference}"></a></td>
+                    <td th:text="${f.demandeAnalyse.patient.nomComplet}"></td>
+                    <td th:text="${#numbers.formatDecimal(f.montantTotal, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></td>
+                    <td th:text="${#numbers.formatDecimal(f.montantPaye, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></td>
+                    <td class="fw-bold" th:text="${#numbers.formatDecimal(f.resteAPayer, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${f.statutPaiement.name() == 'PAYEE'} ? 'bg-success' : (${f.statutPaiement.name() == 'PARTIELLE'} ? 'bg-warning text-dark' : 'bg-danger')"
+                              th:text="${f.statutPaiement.libelle}"></span>
+                    </td>
+                    <td class="text-end">
+                        <a th:href="@{/factures/{id}(id=${f.id})}" class="btn btn-sm btn-outline-primary">Détails</a>
+                        <a th:if="${f.statutPaiement.name() != 'PAYEE'}" th:href="@{/factures/{id}/paiement(id=${f.id})}" class="btn btn-sm btn-success">Encaisser</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center" th:if="${facturesPage.totalPages > 1}">
+            <span class="small text-muted" th:text="'Page ' + (${facturesPage.number} + 1) + ' sur ' + ${facturesPage.totalPages}"></span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" th:classappend="${facturesPage.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/factures(q=${q}, statut=${statut}, sort=${sort}, dir=${dir}, page=${facturesPage.number - 1})}">Précédent</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, facturesPage.totalPages - 1)}"
+                    th:classappend="${i == facturesPage.number} ? 'active'">
+                    <a class="page-link" th:href="@{/factures(q=${q}, statut=${statut}, sort=${sort}, dir=${dir}, page=${i})}" th:text="${i + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${facturesPage.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/factures(q=${q}, statut=${statut}, sort=${sort}, dir=${dir}, page=${facturesPage.number + 1})}">Suivant</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

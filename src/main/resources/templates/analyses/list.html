@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Catalogue des analyses')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container-fluid px-4 py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold mb-0"><i class="bi bi-eyedropper text-primary me-2"></i>Catalogue des analyses médicales</h2>
+        <a th:href="@{/analyses/nouveau}" class="btn btn-primary" sec:authorize="hasAnyRole('ADMIN','BIOLOGISTE')">
+            <i class="bi bi-plus-circle me-1"></i>Nouvelle analyse
+        </a>
+    </div>
+
+    <form th:action="@{/analyses}" method="get" class="card sidebar-card p-3 mb-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Rechercher par code ou libellé...">
+            </div>
+            <div class="col-md-3">
+                <select name="categorie" class="form-select">
+                    <option value="">Toutes les catégories</option>
+                    <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}" th:selected="${cat == categorie}"></option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Filtrer</button>
+                <a th:href="@{/analyses}" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card sidebar-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>
+                        <a class="text-decoration-none text-dark" th:href="@{/analyses(q=${q}, categorie=${categorie}, sort='code', dir=${sort == 'code' ? reverseDir : 'asc'})}">
+                            Code <i class="bi bi-arrow-down-up small"></i>
+                        </a>
+                    </th>
+                    <th>
+                        <a class="text-decoration-none text-dark" th:href="@{/analyses(q=${q}, categorie=${categorie}, sort='libelle', dir=${sort == 'libelle' ? reverseDir : 'asc'})}">
+                            Libellé <i class="bi bi-arrow-down-up small"></i>
+                        </a>
+                    </th>
+                    <th>Catégorie</th>
+                    <th>
+                        <a class="text-decoration-none text-dark" th:href="@{/analyses(q=${q}, categorie=${categorie}, sort='tarif', dir=${sort == 'tarif' ? reverseDir : 'asc'})}">
+                            Tarif (FCFA) <i class="bi bi-arrow-down-up small"></i>
+                        </a>
+                    </th>
+                    <th>Délai</th>
+                    <th>État</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${analysesPage.empty}">
+                    <td colspan="7" class="text-center text-muted py-4">Aucune analyse trouvée.</td>
+                </tr>
+                <tr th:each="a : ${analysesPage.content}">
+                    <td class="fw-semibold" th:text="${a.code}">CODE</td>
+                    <td th:text="${a.libelle}">Libellé</td>
+                    <td><span class="badge bg-light text-dark border" th:text="${a.categorie}">Cat</span></td>
+                    <td th:text="${#numbers.formatDecimal(a.tarif, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'">0 FCFA</td>
+                    <td th:text="${a.delaiHeures} + ' h'">24 h</td>
+                    <td>
+                        <span th:if="${a.actif}" class="badge bg-success">Active</span>
+                        <span th:unless="${a.actif}" class="badge bg-secondary">Inactive</span>
+                    </td>
+                    <td class="text-end">
+                        <a th:href="@{/analyses/{id}(id=${a.id})}" class="btn btn-sm btn-outline-primary">Références</a>
+                        <a th:href="@{/analyses/{id}/modifier(id=${a.id})}" class="btn btn-sm btn-outline-secondary"
+                           sec:authorize="hasAnyRole('ADMIN','BIOLOGISTE')">Modifier</a>
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                sec:authorize="hasAnyRole('ADMIN','BIOLOGISTE')"
+                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                th:attr="data-delete-url=@{/analyses/{id}/supprimer(id=${a.id})},data-delete-label=${a.libelle}">
+                            Supprimer
+                        </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center" th:if="${analysesPage.totalPages > 1}">
+            <span class="small text-muted" th:text="'Page ' + (${analysesPage.number} + 1) + ' sur ' + ${analysesPage.totalPages}"></span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" th:classappend="${analysesPage.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/analyses(q=${q}, categorie=${categorie}, sort=${sort}, dir=${dir}, page=${analysesPage.number - 1})}">Précédent</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, analysesPage.totalPages - 1)}"
+                    th:classappend="${i == analysesPage.number} ? 'active'">
+                    <a class="page-link" th:href="@{/analyses(q=${q}, categorie=${categorie}, sort=${sort}, dir=${dir}, page=${i})}" th:text="${i + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${analysesPage.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/analyses(q=${q}, categorie=${categorie}, sort=${sort}, dir=${dir}, page=${analysesPage.number + 1})}">Suivant</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: deleteModal}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

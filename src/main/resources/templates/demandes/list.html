@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Demandes d\'analyses')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container-fluid px-4 py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold mb-0"><i class="bi bi-clipboard2-pulse text-primary me-2"></i>Demandes d'analyses</h2>
+        <a th:href="@{/demandes/nouveau}" class="btn btn-primary" sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')">
+            <i class="bi bi-plus-circle me-1"></i>Nouvelle demande
+        </a>
+    </div>
+
+    <form th:action="@{/demandes}" method="get" class="card sidebar-card p-3 mb-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Référence DEM-..., nom, prénom ou code patient...">
+            </div>
+            <div class="col-md-3">
+                <select name="statut" class="form-select">
+                    <option value="">Tous les statuts</option>
+                    <option th:each="s : ${statuts}" th:value="${s}" th:text="${s.libelle}" th:selected="${s == statut}"></option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Filtrer</button>
+                <a th:href="@{/demandes}" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card sidebar-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>
+                        <a class="text-decoration-none text-dark" th:href="@{/demandes(q=${q}, statut=${statut}, sort='reference', dir=${sort == 'reference' ? reverseDir : 'asc'})}">
+                            Référence <i class="bi bi-arrow-down-up small"></i>
+                        </a>
+                    </th>
+                    <th>Patient</th>
+                    <th>
+                        <a class="text-decoration-none text-dark" th:href="@{/demandes(q=${q}, statut=${statut}, sort='dateDemande', dir=${sort == 'dateDemande' ? reverseDir : 'desc'})}">
+                            Date demande <i class="bi bi-arrow-down-up small"></i>
+                        </a>
+                    </th>
+                    <th>Prescripteur</th>
+                    <th>Statut (F7)</th>
+                    <th>Facture</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${demandesPage.empty}">
+                    <td colspan="7" class="text-center text-muted py-4">Aucune demande trouvée.</td>
+                </tr>
+                <tr th:each="d : ${demandesPage.content}">
+                    <td class="fw-semibold" th:text="${d.reference}">DEM</td>
+                    <td>
+                        <span th:text="${d.patient.nomComplet}"></span>
+                        <small class="text-muted d-block" th:text="${d.patient.codePatient}"></small>
+                    </td>
+                    <td th:text="${#temporals.format(d.dateDemande, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${d.medecinPrescripteur ?: '-'}"></td>
+                    <td><span class="badge" th:classappend="'badge-statut-' + ${d.statut.name()}" th:text="${d.statut.libelle}"></span></td>
+                    <td>
+                        <span th:if="${d.facture != null}" class="badge"
+                              th:classappend="${d.facture.statutPaiement.name() == 'PAYEE'} ? 'bg-success' : (${d.facture.statutPaiement.name() == 'PARTIELLE'} ? 'bg-warning text-dark' : 'bg-danger')"
+                              th:text="${d.facture.statutPaiement.libelle}"></span>
+                    </td>
+                    <td class="text-end">
+                        <a th:href="@{/demandes/{id}(id=${d.id})}" class="btn btn-sm btn-outline-primary">Détails</a>
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')"
+                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                th:attr="data-delete-url=@{/demandes/{id}/supprimer(id=${d.id})},data-delete-label=${d.reference}">
+                            Supprimer
+                        </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center" th:if="${demandesPage.totalPages > 1}">
+            <span class="small text-muted" th:text="'Page ' + (${demandesPage.number} + 1) + ' sur ' + ${demandesPage.totalPages}"></span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" th:classappend="${demandesPage.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/demandes(q=${q}, statut=${statut}, sort=${sort}, dir=${dir}, page=${demandesPage.number - 1})}">Précédent</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, demandesPage.totalPages - 1)}"
+                    th:classappend="${i == demandesPage.number} ? 'active'">
+                    <a class="page-link" th:href="@{/demandes(q=${q}, statut=${statut}, sort=${sort}, dir=${dir}, page=${i})}" th:text="${i + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${demandesPage.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/demandes(q=${q}, statut=${statut}, sort=${sort}, dir=${dir}, page=${demandesPage.number + 1})}">Suivant</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: deleteModal}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

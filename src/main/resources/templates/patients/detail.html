@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Détail patient')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container-fluid px-4 py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-0" th:text="${patient.nomComplet}">Patient</h2>
+            <span class="badge bg-primary" th:text="${patient.codePatient}">PAT</span>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/demandes/nouveau(patientId=${patient.id})}" class="btn btn-primary"
+               sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')">
+                <i class="bi bi-plus-circle me-1"></i>Nouvelle demande
+            </a>
+            <a th:href="@{/patients/{id}/modifier(id=${patient.id})}" class="btn btn-outline-secondary"
+               sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')">Modifier</a>
+            <a th:href="@{/patients}" class="btn btn-outline-dark">Retour</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card sidebar-card p-3">
+                <h5 class="fw-bold border-bottom pb-2">Informations civiles</h5>
+                <dl class="row mb-0 small">
+                    <dt class="col-5">Code patient</dt>
+                    <dd class="col-7 fw-semibold" th:text="${patient.codePatient}"></dd>
+                    <dt class="col-5">Sexe</dt>
+                    <dd class="col-7" th:text="${patient.sexe.libelle}"></dd>
+                    <dt class="col-5">Date naissance</dt>
+                    <dd class="col-7"><span th:text="${#temporals.format(patient.dateNaissance, 'dd/MM/yyyy')}"></span> (<span th:text="${patient.age}"></span> ans)</dd>
+                    <dt class="col-5">Téléphone</dt>
+                    <dd class="col-7" th:text="${patient.telephone}"></dd>
+                    <dt class="col-5">E-mail</dt>
+                    <dd class="col-7" th:text="${patient.email ?: '-'}"></dd>
+                    <dt class="col-5">Adresse</dt>
+                    <dd class="col-7" th:text="${patient.adresse ?: '-'}"></dd>
+                    <dt class="col-5">Compte portail</dt>
+                    <dd class="col-7" th:text="${patient.utilisateur != null ? patient.utilisateur.username : 'Non associé'}"></dd>
+                </dl>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card sidebar-card">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Historique des demandes d'analyses</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Référence</th>
+                            <th>Date</th>
+                            <th>Prescripteur</th>
+                            <th>Statut</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(demandes)}">
+                            <td colspan="5" class="text-center text-muted py-4">Aucune demande enregistrée pour ce patient.</td>
+                        </tr>
+                        <tr th:each="d : ${demandes}">
+                            <td class="fw-semibold" th:text="${d.reference}"></td>
+                            <td th:text="${#temporals.format(d.dateDemande, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td th:text="${d.medecinPrescripteur ?: '-'}"></td>
+                            <td><span class="badge" th:classappend="'badge-statut-' + ${d.statut.name()}" th:text="${d.statut.libelle}"></span></td>
+                            <td class="text-end">
+                                <a th:href="@{/demandes/{id}(id=${d.id})}" class="btn btn-sm btn-outline-primary">Ouvrir</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

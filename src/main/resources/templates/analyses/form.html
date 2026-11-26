@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${edition} ? 'Modifier analyse' : 'Nouvelle analyse')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card sidebar-card mx-auto" style="max-width: 720px;">
+        <div class="card-header bg-white py-3">
+            <h4 class="mb-0 fw-bold" th:text="${edition} ? 'Modifier l\'analyse' : 'Ajouter une analyse au catalogue'">Analyse</h4>
+        </div>
+        <div class="card-body p-4">
+            <form th:action="${edition} ? @{/analyses/{id}(id=${analyseForm.id})} : @{/analyses}"
+                  th:object="${analyseForm}" method="post" novalidate>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Code *</label>
+                        <input type="text" th:field="*{code}" class="form-control" placeholder="Ex. GLY" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{code}">Erreur</div>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">Libellé *</label>
+                        <input type="text" th:field="*{libelle}" class="form-control" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{libelle}">Erreur</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Catégorie *</label>
+                        <input type="text" th:field="*{categorie}" class="form-control" placeholder="Biochimie, Hématologie..." th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{categorie}">Erreur</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Tarif (FCFA) *</label>
+                        <input type="number" step="100" th:field="*{tarif}" class="form-control" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{tarif}">Erreur</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Délai (heures) *</label>
+                        <input type="number" th:field="*{delaiHeures}" class="form-control" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{delaiHeures}">Erreur</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea th:field="*{description}" class="form-control" rows="2" th:errorclass="is-invalid"></textarea>
+                        <div class="invalid-feedback" th:errors="*{description}">Erreur</div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input type="checkbox" th:field="*{actif}" class="form-check-input" id="analyseActif">
+                            <label class="form-check-label" for="analyseActif">Analyse active (disponible pour les demandes)</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Enregistrer</button>
+                    <a th:href="@{/analyses}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

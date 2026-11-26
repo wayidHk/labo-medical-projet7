@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nouvelle demande d\'analyses')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card sidebar-card mx-auto" style="max-width: 860px;">
+        <div class="card-header bg-white py-3">
+            <h4 class="mb-0 fw-bold">Enregistrer une nouvelle demande d'analyses (F1)</h4>
+        </div>
+        <div class="card-body p-4">
+            <form th:action="@{/demandes}" th:object="${demandeForm}" method="post" novalidate>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Patient *</label>
+                        <select th:field="*{patientId}" class="form-select" th:errorclass="is-invalid">
+                            <option value="">-- Sélectionner un patient --</option>
+                            <option th:each="p : ${patients}" th:value="${p.id}"
+                                    th:text="${p.codePatient} + ' — ' + ${p.nomComplet} + ' (' + ${p.sexe.name()} + ', ' + ${p.age} + ' ans)'"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{patientId}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Médecin prescripteur</label>
+                        <input type="text" th:field="*{medecinPrescripteur}" class="form-control" placeholder="Ex. Dr. MBOUMBA Alain" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{medecinPrescripteur}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Observations cliniques</label>
+                        <textarea th:field="*{observations}" class="form-control" rows="2" placeholder="Patient à jeun, contexte clinique..." th:errorclass="is-invalid"></textarea>
+                        <div class="invalid-feedback" th:errors="*{observations}"></div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Analyses prescrites *</label>
+                        <div class="text-danger small mb-2" th:if="${#fields.hasErrors('analyseIds')}" th:errors="*{analyseIds}"></div>
+                        <div class="row g-2 border rounded p-3 bg-light" style="max-height: 320px; overflow-y: auto;">
+                            <div class="col-md-6" th:each="a : ${analyses}">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" th:field="*{analyseIds}" th:value="${a.id}" th:id="'an_' + ${a.id}">
+                                    <label class="form-check-label small" th:for="'an_' + ${a.id}">
+                                        <strong th:text="${a.code}"></strong> — <span th:text="${a.libelle}"></span>
+                                        <span class="text-muted" th:text="'(' + ${#numbers.formatDecimal(a.tarif, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA)'"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2-square me-1"></i>Créer la demande et la facture</button>
+                    <a th:href="@{/demandes}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

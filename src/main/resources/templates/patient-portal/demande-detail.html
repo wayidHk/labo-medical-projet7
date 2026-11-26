@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mes résultats ' + ${demande.reference})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-0">Résultats — <span th:text="${demande.reference}"></span></h2>
+            <span class="badge" th:classappend="'badge-statut-' + ${demande.statut.name()}" th:text="${demande.statut.libelle}"></span>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:if="${demande.tousResultatsValides}" th:href="@{/espace-patient/demandes/{id}/pdf(id=${demande.id})}" class="btn btn-danger">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Télécharger mon compte rendu PDF
+            </a>
+            <a th:href="@{/espace-patient}" class="btn btn-outline-secondary">Retour</a>
+        </div>
+    </div>
+
+    <div class="card sidebar-card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Analyse</th>
+                    <th>Résultat</th>
+                    <th>Valeurs de référence</th>
+                    <th>Observation</th>
+                    <th>Interprétation</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(resultatsValides)}">
+                    <td colspan="5" class="text-center text-muted py-4">Aucun résultat n'a encore été validé pour cette demande.</td>
+                </tr>
+                <tr th:each="r : ${resultatsValides}" th:classappend="${r.anormal} ? 'table-anormal'">
+                    <td><strong th:text="${r.analyse.libelle}"></strong></td>
+                    <td class="fw-bold" th:text="${r.valeurNumerique != null ? r.valeurNumerique + ' ' + (r.unite ?: '') : r.valeurTexte}"></td>
+                    <td th:text="${r.borneMinSnapshot != null ? r.borneMinSnapshot + ' - ' + r.borneMaxSnapshot + ' ' + (r.unite ?: '') : '-'}"></td>
+                    <td>
+                        <span th:if="${r.anormal}" class="badge bg-danger">ANORMAL (<span th:text="${r.niveauAlerte.libelle}"></span>)</span>
+                        <span th:unless="${r.anormal}" class="badge bg-success">Normal</span>
+                    </td>
+                    <td class="small" th:text="${r.interpretationBiologiste ?: '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
