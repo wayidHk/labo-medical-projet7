@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-26T12:55:00.000Z" agent="LAME-Projet7" version="24.7.17" type="device">
+  <diagram id="sequence-projet7" name="4. Séquence R1-R2-R3">
+    <mxGraphModel dx="1420" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1420" pageHeight="960" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="seq_title" value="Diagramme de séquence UML — Cycle complet d'une demande et règles R1, R2, R3" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=17;fontStyle=1;fontColor=#0D47A1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="10" width="900" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- LIFELINES -->
+        <mxCell id="lf_acc" value="Agent d'accueil" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#DBEAFE;strokeColor=#0D47A1;fontStyle=1;size=42;" vertex="1" parent="1">
+          <mxGeometry x="30" y="60" width="130" height="840" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_tech" value="Technicien" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#FEF3C7;strokeColor=#B45309;fontStyle=1;size=42;" vertex="1" parent="1">
+          <mxGeometry x="190" y="60" width="120" height="840" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_bio" value="Biologiste" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#CCFBF1;strokeColor=#0F766E;fontStyle=1;size=42;" vertex="1" parent="1">
+          <mxGeometry x="340" y="60" width="120" height="840" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_pat" value="Patient" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#DCFCE7;strokeColor=#15803D;fontStyle=1;size=42;" vertex="1" parent="1">
+          <mxGeometry x="490" y="60" width="120" height="840" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_dem" value="DemandeAnalyse&#xa;Service" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#0D47A1;fontStyle=1;size=42;" vertex="1" parent="1">
+          <mxGeometry x="650" y="60" width="150" height="840" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_res" value="Resultat&#xa;Service" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#0D47A1;fontStyle=1;size=42;" vertex="1" parent="1">
+          <mxGeometry x="840" y="60" width="140" height="840" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_pdf" value="CompteRendu&#xa;PdfService" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#0D47A1;fontStyle=1;size=42;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="60" width="140" height="840" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_db" value="MySQL / JPA" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#E2E8F0;strokeColor=#334155;fontStyle=1;size=42;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="60" width="130" height="840" as="geometry" />
+        </mxCell>
+
+        <!-- ALT FRAME R1 / R2 -->
+        <mxCell id="alt_r1r2" value="alt  [Règle R1 &amp; R2 — Contrôle de saisie]" style="shape=umlFrame;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#B45309;strokeWidth=1.5;width=260;height=26;fontStyle=1;fontColor=#B45309;align=left;" vertex="1" parent="1">
+          <mxGeometry x="210" y="255" width="1090" height="175" as="geometry" />
+        </mxCell>
+
+        <!-- ALT FRAME R3 -->
+        <mxCell id="alt_r3" value="alt  [Règle R3 — Remise du compte rendu]" style="shape=umlFrame;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#B91C1C;strokeWidth=1.5;width=270;height=26;fontStyle=1;fontColor=#B91C1C;align=left;" vertex="1" parent="1">
+          <mxGeometry x="60" y="590" width="1240" height="175" as="geometry" />
+        </mxCell>
+
+        <!-- MESSAGES -->
+        <mxCell id="m1" value="1. creerDemande(patientId, analyseIds[])" style="endArrow=block;endFill=1;html=1;strokeColor=#0D47A1;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="95" y="135" as="sourcePoint" />
+            <mxPoint x="725" y="135" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" value="2. INSERT demande (RECU) + resultats + facture (F1, F8)" style="endArrow=block;endFill=1;html=1;strokeColor=#0D47A1;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="725" y="170" as="sourcePoint" />
+            <mxPoint x="1265" y="170" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" value="3. DEM-2026-XXXX + FAC-2026-XXXX" style="endArrow=open;dashed=1;html=1;strokeColor=#0D47A1;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="725" y="205" as="sourcePoint" />
+            <mxPoint x="95" y="205" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m4" value="4. saisirResultat(resultatId, valeur) (F3)" style="endArrow=block;endFill=1;html=1;strokeColor=#B45309;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="240" as="sourcePoint" />
+            <mxPoint x="910" y="240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" value="5a. [Si déjà validé - R1] BusinessRuleException (Modification interdite)" style="endArrow=open;dashed=1;html=1;strokeColor=#B91C1C;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="305" as="sourcePoint" />
+            <mxPoint x="250" y="305" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" value="5b. [Modifiable] evaluerConformite() (R2) + UPDATE resultat &amp; Demande EN_COURS" style="endArrow=block;endFill=1;html=1;strokeColor=#B45309;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="360" as="sourcePoint" />
+            <mxPoint x="1265" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7" value="6. Résultat enregistré (badge Normal ou ANORMAL)" style="endArrow=open;dashed=1;html=1;strokeColor=#B45309;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="405" as="sourcePoint" />
+            <mxPoint x="250" y="405" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m8" value="7. validerResultat(resultatId, interpretation) (F4)" style="endArrow=block;endFill=1;html=1;strokeColor=#0F766E;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="470" as="sourcePoint" />
+            <mxPoint x="910" y="470" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" value="8. UPDATE valide=true ; si tous validés -&gt; Demande VALIDE" style="endArrow=block;endFill=1;html=1;strokeColor=#0F766E;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="510" as="sourcePoint" />
+            <mxPoint x="1265" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m10" value="9. marquerCommeRemis(demandeId)" style="endArrow=block;endFill=1;html=1;strokeColor=#0D47A1;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="95" y="570" as="sourcePoint" />
+            <mxPoint x="725" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m11" value="10a. [Non tous validés - R3] BusinessRuleException (Remise bloquée)" style="endArrow=open;dashed=1;html=1;strokeColor=#B91C1C;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="725" y="640" as="sourcePoint" />
+            <mxPoint x="95" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m12" value="10b. [Tous validés] UPDATE statut=REMIS + dateRemise" style="endArrow=block;endFill=1;html=1;strokeColor=#15803D;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="725" y="690" as="sourcePoint" />
+            <mxPoint x="1265" y="690" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m13" value="11. genererCompteRenduPdf(demande) -&gt; PDF officiel (F6)" style="endArrow=block;endFill=1;html=1;strokeColor=#15803D;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="95" y="735" as="sourcePoint" />
+            <mxPoint x="1090" y="735" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m14" value="12. Consulter /espace-patient ou GET /api/v1/resultats/mes-resultats (E1, E2)" style="endArrow=block;endFill=1;html=1;strokeColor=#15803D;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="810" as="sourcePoint" />
+            <mxPoint x="1265" y="810" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m15" value="13. Retourne uniquement ses résultats validés" style="endArrow=open;dashed=1;html=1;strokeColor=#15803D;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1265" y="850" as="sourcePoint" />
+            <mxPoint x="550" y="850" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

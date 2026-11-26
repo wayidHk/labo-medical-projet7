@@ -1,0 +1,136 @@
+@startuml
+title MCD / Modele Entite-Association — Projet 7 : LAME Libreville
+skinparam linetype ortho
+skinparam roundcorner 8
+skinparam shadowing false
+skinparam entity {
+  BackgroundColor #F8FAFC
+  BorderColor #0D47A1
+  HeaderBackgroundColor #0D47A1
+  FontColor #1E293B
+}
+
+entity "UTILISATEUR" as utilisateur {
+  * id : BIGINT <<PK>>
+  --
+  * username : VARCHAR(60) <<UK>>
+  * mot_de_passe : VARCHAR(255)
+  * nom_complet : VARCHAR(120)
+  * email : VARCHAR(120) <<UK>>
+  * role : VARCHAR(20)
+  * actif : BOOLEAN
+  * date_creation : DATETIME
+}
+
+entity "PATIENT" as patient {
+  * id : BIGINT <<PK>>
+  --
+  * code_patient : VARCHAR(20) <<UK>>
+  * nom : VARCHAR(80)
+  * prenom : VARCHAR(80)
+  * date_naissance : DATE
+  * sexe : VARCHAR(1)
+  * telephone : VARCHAR(30)
+  email : VARCHAR(120)
+  adresse : VARCHAR(255)
+  utilisateur_id : BIGINT <<FK, UK>>
+  * date_creation : DATETIME
+}
+
+entity "ANALYSE" as analyse {
+  * id : BIGINT <<PK>>
+  --
+  * code : VARCHAR(20) <<UK>>
+  * libelle : VARCHAR(150)
+  * categorie : VARCHAR(80)
+  * tarif : DECIMAL(12,2)
+  * delai_heures : INT
+  description : VARCHAR(500)
+  * actif : BOOLEAN
+}
+
+entity "VALEUR_REFERENCE" as valref {
+  * id : BIGINT <<PK>>
+  --
+  * analyse_id : BIGINT <<FK>>
+  * parametre : VARCHAR(120)
+  * unite : VARCHAR(30)
+  * sexe_applicable : VARCHAR(10)
+  * age_min : INT
+  * age_max : INT
+  * borne_min : DECIMAL(10,3)
+  * borne_max : DECIMAL(10,3)
+  commentaire : VARCHAR(255)
+}
+
+entity "DEMANDE_ANALYSE" as demande {
+  * id : BIGINT <<PK>>
+  --
+  * reference : VARCHAR(25) <<UK>>
+  * patient_id : BIGINT <<FK>>
+  * date_demande : DATETIME
+  medecin_prescripteur : VARCHAR(120)
+  observations : VARCHAR(500)
+  * statut : VARCHAR(20)
+  * cree_par : VARCHAR(60)
+  date_validation : DATETIME
+  date_remise : DATETIME
+}
+
+entity "RESULTAT" as resultat {
+  * id : BIGINT <<PK>>
+  --
+  * demande_analyse_id : BIGINT <<FK>>
+  * analyse_id : BIGINT <<FK>>
+  valeur_reference_id : BIGINT <<FK>>
+  valeur_numerique : DECIMAL(10,3)
+  valeur_texte : VARCHAR(255)
+  unite : VARCHAR(30)
+  borne_min_snapshot : DECIMAL(10,3)
+  borne_max_snapshot : DECIMAL(10,3)
+  * anormal : BOOLEAN
+  * niveau_alerte : VARCHAR(15)
+  * valide : BOOLEAN
+  commentaire_technique : VARCHAR(500)
+  interpretation_biologiste : VARCHAR(500)
+  saisi_par : VARCHAR(60)
+  date_saisie : DATETIME
+  valide_par : VARCHAR(60)
+  date_validation : DATETIME
+}
+
+entity "FACTURE" as facture {
+  * id : BIGINT <<PK>>
+  --
+  * numero : VARCHAR(25) <<UK>>
+  * demande_analyse_id : BIGINT <<FK, UK>>
+  * date_emission : DATETIME
+  * montant_total : DECIMAL(12,2)
+  * montant_paye : DECIMAL(12,2)
+  * statut_paiement : VARCHAR(20)
+  mode_paiement : VARCHAR(30)
+  date_paiement : DATETIME
+  observations : VARCHAR(255)
+}
+
+entity "JOURNAL_ACTION" as journal {
+  * id : BIGINT <<PK>>
+  --
+  * utilisateur : VARCHAR(80)
+  * action : VARCHAR(100)
+  * entite : VARCHAR(60)
+  entite_id : BIGINT
+  details : VARCHAR(500)
+  * date_action : DATETIME
+}
+
+utilisateur "0,1" -- "0,1" patient : POSSEDER_COMPTE
+patient "0,N" -- "1,1" demande : EFFECTUER
+demande "1,N" -- "1,1" resultat : COMPORTER
+analyse "0,N" -- "1,1" resultat : CONCERNER
+analyse "0,N" -- "1,1" valref : DEFINIR
+valref "0,N" -- "0,1" resultat : REFERENCER
+demande "1,1" -- "1,1" facture : FACTURER
+utilisateur "0,N" -- "1,1" journal : TRACER
+
+@enduml

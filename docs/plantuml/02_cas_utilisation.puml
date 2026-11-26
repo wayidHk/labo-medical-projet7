@@ -1,0 +1,69 @@
+@startuml
+title Diagramme de cas d'utilisation — Projet 7 : LAME Libreville
+left to right direction
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #EFF6FF
+  BorderColor #0D47A1
+  ArrowColor #1E3A8A
+}
+
+actor "Agent d'accueil" as ACC
+actor "Technicien" as TECH
+actor "Biologiste" as BIO
+actor "Patient" as PAT
+actor "Administrateur" as ADM
+
+rectangle "Systeme LAME Libreville (Spring Boot 3)" {
+  usecase "S1 : S'authentifier" as UC_AUTH
+  usecase "S7 : Consulter le tableau de bord KPI" as UC_DASH
+  usecase "F1 : Gerer les patients (CRUD)" as UC_PAT
+  usecase "F1/F7 : Enregistrer et suivre demandes" as UC_DEM
+  usecase "F8 : Facturer et encaisser paiements" as UC_FAC
+  usecase "F2 : Gerer catalogue et valeurs de reference" as UC_CAT
+  usecase "F3 : Saisir les resultats techniques" as UC_SAISIE
+  usecase "F5/R2 : Signaler valeur hors plage (ANORMAL)" as UC_ANORM
+  usecase "F4/R1 : Valider et verrouiller resultats" as UC_VAL
+  usecase "F6/R3 : Editer et remettre compte rendu" as UC_REM
+  usecase "Exporter compte rendu / recu PDF" as UC_PDF
+  usecase "E1 : Consulter mes resultats valides" as UC_PORTAIL
+  usecase "E2 : Consulter resultats via API REST" as UC_API
+  usecase "S8 : Consulter journal d'audit" as UC_JRN
+  usecase "Gerer comptes et roles" as UC_USERS
+}
+
+ACC --> UC_DASH
+ACC --> UC_PAT
+ACC --> UC_DEM
+ACC --> UC_FAC
+ACC --> UC_REM
+
+TECH --> UC_DASH
+TECH --> UC_SAISIE
+
+BIO --> UC_DASH
+BIO --> UC_CAT
+BIO --> UC_VAL
+BIO --> UC_REM
+BIO --> UC_JRN
+
+PAT --> UC_PORTAIL
+PAT --> UC_API
+
+ADM --> UC_USERS
+ADM --> UC_JRN
+ADM --> UC_DASH
+
+UC_DEM ..> UC_FAC : <<include>>
+UC_SAISIE ..> UC_ANORM : <<include>>
+UC_PDF ..> UC_REM : <<extend>>
+
+UC_DEM ..> UC_AUTH : <<include>>
+UC_SAISIE ..> UC_AUTH : <<include>>
+UC_VAL ..> UC_AUTH : <<include>>
+UC_PORTAIL ..> UC_AUTH : <<include>>
+UC_API ..> UC_AUTH : <<include>>
+
+@enduml

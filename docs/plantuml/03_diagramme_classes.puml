@@ -1,0 +1,172 @@
+@startuml
+title Diagramme de classes UML — Projet 7 : LAME Libreville
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0D47A1
+  HeaderBackgroundColor #DBEAFE
+}
+
+enum Role {
+  ADMIN
+  ACCUEIL
+  TECHNICIEN
+  BIOLOGISTE
+  PATIENT
+}
+
+enum Sexe {
+  M
+  F
+}
+
+enum StatutDemande {
+  RECU
+  EN_COURS
+  VALIDE
+  REMIS
+}
+
+enum StatutPaiement {
+  EN_ATTENTE
+  PARTIELLE
+  PAYEE
+}
+
+enum ModePaiement {
+  ESPECES
+  AIRTEL_MONEY
+  MOOV_MONEY
+  CARTE
+  ASSURANCE_CNAMGS
+}
+
+enum NiveauAlerte {
+  NORMAL
+  BAS
+  ELEVE
+}
+
+class Utilisateur {
+  - id : Long
+  - username : String
+  - motDePasse : String
+  - nomComplet : String
+  - email : String
+  - role : Role
+  - actif : boolean
+  - dateCreation : LocalDateTime
+}
+
+class Patient {
+  - id : Long
+  - codePatient : String
+  - nom : String
+  - prenom : String
+  - dateNaissance : LocalDate
+  - sexe : Sexe
+  - telephone : String
+  - email : String
+  - adresse : String
+  - dateCreation : LocalDateTime
+  + getAge() : int
+  + getNomComplet() : String
+}
+
+class Analyse {
+  - id : Long
+  - code : String
+  - libelle : String
+  - categorie : String
+  - tarif : BigDecimal
+  - delaiHeures : Integer
+  - description : String
+  - actif : boolean
+}
+
+class ValeurReference {
+  - id : Long
+  - parametre : String
+  - unite : String
+  - sexeApplicable : String
+  - ageMin : Integer
+  - ageMax : Integer
+  - borneMin : BigDecimal
+  - borneMax : BigDecimal
+  - commentaire : String
+}
+
+class DemandeAnalyse {
+  - id : Long
+  - reference : String
+  - dateDemande : LocalDateTime
+  - medecinPrescripteur : String
+  - observations : String
+  - statut : StatutDemande
+  - creePar : String
+  - dateValidation : LocalDateTime
+  - dateRemise : LocalDateTime
+  + isTousResultatsValides() : boolean
+  + getNombreResultatsValides() : long
+  + getNombreResultatsAnormaux() : long
+}
+
+class Resultat {
+  - id : Long
+  - valeurNumerique : BigDecimal
+  - valeurTexte : String
+  - unite : String
+  - borneMinSnapshot : BigDecimal
+  - borneMaxSnapshot : BigDecimal
+  - anormal : boolean
+  - niveauAlerte : NiveauAlerte
+  - valide : boolean
+  - commentaireTechnique : String
+  - interpretationBiologiste : String
+  - saisiPar : String
+  - dateSaisie : LocalDateTime
+  - validePar : String
+  - dateValidation : LocalDateTime
+  + isSaisi() : boolean
+}
+
+class Facture {
+  - id : Long
+  - numero : String
+  - dateEmission : LocalDateTime
+  - montantTotal : BigDecimal
+  - montantPaye : BigDecimal
+  - statutPaiement : StatutPaiement
+  - modePaiement : ModePaiement
+  - datePaiement : LocalDateTime
+  - observations : String
+  + getResteAPayer() : BigDecimal
+}
+
+class JournalAction {
+  - id : Long
+  - utilisateur : String
+  - action : String
+  - entite : String
+  - entiteId : Long
+  - details : String
+  - dateAction : LocalDateTime
+}
+
+Utilisateur "0..1" -- "0..1" Patient : associe >
+Patient "1" -- "0..*" DemandeAnalyse : effectue >
+Analyse "1" *-- "0..*" ValeurReference : definit >
+DemandeAnalyse "1" *-- "1..*" Resultat : contient >
+Analyse "1" -- "0..*" Resultat : concerne >
+ValeurReference "0..1" -- "0..*" Resultat : reference >
+DemandeAnalyse "1" *-- "1" Facture : genere >
+
+Utilisateur ..> Role
+Patient ..> Sexe
+DemandeAnalyse ..> StatutDemande
+Resultat ..> NiveauAlerte
+Facture ..> StatutPaiement
+Facture ..> ModePaiement
+
+@enduml

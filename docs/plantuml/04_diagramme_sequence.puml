@@ -1,0 +1,66 @@
+@startuml
+title Diagramme de sequence — Cycle d'une demande et regles R1, R2, R3
+autonumber
+skinparam shadowing false
+skinparam sequenceParticipant {
+  BackgroundColor #EFF6FF
+  BorderColor #0D47A1
+}
+
+actor "Agent d'accueil" as Accueil
+actor "Technicien" as Tech
+actor "Biologiste" as Bio
+actor "Patient" as Pat
+participant "DemandeAnalyseService" as DemSvc
+participant "ResultatService" as ResSvc
+participant "CompteRenduPdfService" as PdfSvc
+database "MySQL / JPA" as DB
+
+Accueil -> DemSvc : creerDemande(patientId, analyseIds[])
+activate DemSvc
+DemSvc -> DB : INSERT demande (RECU) + resultats + facture (F1, F8)
+DB --> DemSvc : Demande DEM-2026-XXXX + Facture FAC-2026-XXXX
+DemSvc --> Accueil : Demande creee
+deactivate DemSvc
+
+Tech -> ResSvc : saisirResultat(resultatId, valeur)
+activate ResSvc
+ResSvc -> DB : SELECT resultat
+alt Resultat deja valide (Regle R1)
+  ResSvc --> Tech : BusinessRuleException ("Un resultat valide n'est plus modifiable")
+else Resultat modifiable
+  ResSvc -> ResSvc : evaluerConformite() contre [borneMin, borneMax] (Regle R2)
+  ResSvc -> DB : UPDATE resultat (anormal, niveauAlerte) + Demande -> EN_COURS
+  DB --> ResSvc : OK
+  ResSvc --> Tech : Resultat enregistre (Normal / ANORMAL)
+end
+deactivate ResSvc
+
+Bio -> ResSvc : validerResultat(resultatId, interpretation)
+activate ResSvc
+ResSvc -> DB : UPDATE resultat (valide = true, validePar, dateValidation)
+alt Tous les resultats de la demande sont valides
+  ResSvc -> DB : UPDATE demande (statut = VALIDE, dateValidation)
+end
+ResSvc --> Bio : Validation biologique enregistree (F4)
+deactivate ResSvc
+
+Accueil -> DemSvc : marquerCommeRemis(demandeId)
+activate DemSvc
+DemSvc -> DB : SELECT demande + resultats
+alt Au moins un resultat non valide (Regle R3)
+  DemSvc --> Accueil : BusinessRuleException ("Tous les resultats doivent etre valides")
+else Tous les resultats sont valides
+  DemSvc -> DB : UPDATE demande (statut = REMIS, dateRemise)
+  DemSvc --> Accueil : Demande marquee REMIS
+  Accueil -> PdfSvc : genererCompteRenduPdf(demande)
+  activate PdfSvc
+  PdfSvc --> Accueil : Fichier PDF officiel (F6)
+  deactivate PdfSvc
+end
+deactivate DemSvc
+
+Pat -> DB : GET /espace-patient ou /api/v1/resultats/mes-resultats (E1/E2)
+DB --> Pat : Uniquement ses propres resultats valides
+
+@enduml

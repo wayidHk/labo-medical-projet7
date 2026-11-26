@@ -1,0 +1,27 @@
+@startuml
+title Diagrammes d'etats-transitions — Projet 7 : LAME Libreville
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #EFF6FF
+  BorderColor #0D47A1
+}
+
+state "Cycle de vie : DemandeAnalyse (F7)" as DEM {
+  [*] --> RECU : Creation demande (F1)\n+ Facture generee (F8)
+  RECU --> EN_COURS : Premiere saisie technicien (F3)
+  EN_COURS --> EN_COURS : Saisies & validations partielles\n(Controle R1 et R2)
+  EN_COURS --> VALIDE : Validation du dernier resultat\npar le biologiste (F4)
+  VALIDE --> REMIS : Remise compte rendu\n[tousResultatsValides == true] (R3)
+  REMIS --> [*]
+}
+
+state "Cycle de vie : Resultat" as RES {
+  [*] --> EN_ATTENTE : Initialisation avec snapshot\ndes bornes de reference
+  EN_ATTENTE --> SAISI : Saisie technicien (F3)\n+ calcul NORMAL/BAS/ELEVE (R2)
+  SAISI --> SAISI : Correction avant validation
+  SAISI --> RES_VALIDE : Validation biologique (F4)
+  RES_VALIDE : Verrouille definitivement (R1)
+  RES_VALIDE --> [*]
+}
+
+@enduml
