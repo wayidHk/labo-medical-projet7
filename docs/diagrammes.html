@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCD et Diagrammes UML — Projet 7 (LAME Libreville)</title>
+    <style>
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+            margin: 0;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, #0d47a1, #00695c);
+            color: #fff;
+            padding: 1.5rem 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        header h1 { margin: 0; font-size: 1.5rem; }
+        header p { margin: 0.25rem 0 0; opacity: 0.9; font-size: 0.95rem; }
+        .btn-print {
+            background: #fff;
+            color: #0d47a1;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.75rem;
+            box-shadow: 0 2px 10px rgba(13, 71, 161, 0.08);
+            page-break-inside: avoid;
+        }
+        h2 {
+            color: #0d47a1;
+            border-bottom: 2px solid #e5edf8;
+            padding-bottom: 0.5rem;
+            margin-top: 0;
+        }
+        .mermaid {
+            text-align: center;
+            overflow-x: auto;
+            padding: 0.5rem 0;
+        }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .btn-print { display: none; }
+            section { box-shadow: none; border: 1px solid #d1d5db; page-break-after: always; }
+        }
+    </style>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+    </script>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1>Projet 7 : MCD, MLD et Diagrammes UML — LAME Libreville</h1>
+            <p>INPTIC – Licence 2 Génie Informatique | Module Framework Java (Spring Boot 3)</p>
+        </div>
+        <button class="btn-print" onclick="window.print()">Imprimer / Exporter en PDF</button>
+    </header>
+
+    <section>
+        <h2>1. Modèle Conceptuel de Données (MCD Merise — Associations et Cardinalités)</h2>
+        <div class="mermaid">
+flowchart TD
+    E_USER["UTILISATEUR (id, username, nom_complet, email, role, actif)"]
+    E_PAT["PATIENT (id, code_patient, nom, prenom, date_naissance, sexe, telephone)"]
+    E_DEM["DEMANDE_ANALYSE (id, reference, date_demande, prescripteur, statut)"]
+    E_RES["RESULTAT (id, valeur_numerique, unite, anormal, niveau_alerte, valide)"]
+    E_ANA["ANALYSE (id, code, libelle, categorie, tarif, delai_heures)"]
+    E_VREF["VALEUR_REFERENCE (id, parametre, unite, sexe_applicable, borne_min, borne_max)"]
+    E_FAC["FACTURE (id, numero, montant_total, montant_paye, statut_paiement)"]
+    E_JRN["JOURNAL_ACTION (id, utilisateur, action, entite, date_action)"]
+
+    A_COMPTE{{"POSSEDER_COMPTE"}}
+    A_EFF{{"EFFECTUER"}}
+    A_COMP{{"COMPORTER"}}
+    A_CONC{{"CONCERNER"}}
+    A_DEF{{"DEFINIR"}}
+    A_REF{{"REFERENCER"}}
+    A_FACT{{"FACTURER"}}
+    A_TRAC{{"TRACER"}}
+
+    E_USER ---|"0,1"| A_COMPTE
+    A_COMPTE ---|"0,1"| E_PAT
+    E_PAT ---|"0,N"| A_EFF
+    A_EFF ---|"1,1"| E_DEM
+    E_DEM ---|"1,N"| A_COMP
+    A_COMP ---|"1,1"| E_RES
+    E_ANA ---|"0,N"| A_CONC
+    A_CONC ---|"1,1"| E_RES
+    E_ANA ---|"0,N"| A_DEF
+    A_DEF ---|"1,1"| E_VREF
+    E_VREF ---|"0,N"| A_REF
+    A_REF ---|"0,1"| E_RES
+    E_DEM ---|"1,1"| A_FACT
+    A_FACT ---|"1,1"| E_FAC
+    E_USER ---|"0,N"| A_TRAC
+    A_TRAC ---|"1,1"| E_JRN
+        </div>
+    </section>
+
+    <section>
+        <h2>2. Modèle Entité-Association complet (Attributs, PK, FK, UK)</h2>
+        <div class="mermaid">
+erDiagram
+    UTILISATEUR {
+        bigint id PK
+        varchar username UK
+        varchar mot_de_passe
+        varchar nom_complet
+        varchar email UK
+        varchar role
+        boolean actif
+        datetime date_creation
+    }
+    PATIENT {
+        bigint id PK
+        varchar code_patient UK
+        varchar nom
+        varchar prenom
+        date date_naissance
+        varchar sexe
+        varchar telephone
+        varchar email
+        varchar adresse
+        bigint utilisateur_id FK
+        datetime date_creation
+    }
+    ANALYSE {
+        bigint id PK
+        varchar code UK
+        varchar libelle
+        varchar categorie
+        decimal tarif
+        int delai_heures
+        varchar description
+        boolean actif
+    }
+    VALEUR_REFERENCE {
+        bigint id PK
+        bigint analyse_id FK
+        varchar parametre
+        varchar unite
+        varchar sexe_applicable
+        int age_min
+        int age_max
+        decimal borne_min
+        decimal borne_max
+        varchar commentaire
+    }
+    DEMANDE_ANALYSE {
+        bigint id PK
+        varchar reference UK
+        bigint patient_id FK
+        datetime date_demande
+        varchar medecin_prescripteur
+        varchar observations
+        varchar statut
+        varchar cree_par
+        datetime date_validation
+        datetime date_remise
+    }
+    RESULTAT {
+        bigint id PK
+        bigint demande_analyse_id FK
+        bigint analyse_id FK
+        bigint valeur_reference_id FK
+        decimal valeur_numerique
+        varchar valeur_texte
+        varchar unite
+        decimal borne_min_snapshot
+        decimal borne_max_snapshot
+        boolean anormal
+        varchar niveau_alerte
+        boolean valide
+        varchar commentaire_technique
+        varchar interpretation_biologiste
+        varchar saisi_par
+        datetime date_saisie
+        varchar valide_par
+        datetime date_validation
+    }
+    FACTURE {
+        bigint id PK
+        varchar numero UK
+        bigint demande_analyse_id FK
+        datetime date_emission
+        decimal montant_total
+        decimal montant_paye
+        varchar statut_paiement
+        varchar mode_paiement
+        datetime date_paiement
+        varchar observations
+    }
+    JOURNAL_ACTION {
+        bigint id PK
+        varchar utilisateur
+        varchar action
+        varchar entite
+        bigint entite_id
+        varchar details
+        datetime date_action
+    }
+    UTILISATEUR ||--o| PATIENT : "associe"
+    PATIENT ||--o{ DEMANDE_ANALYSE : "effectue"
+    ANALYSE ||--o{ VALEUR_REFERENCE : "definit"
+    DEMANDE_ANALYSE ||--|{ RESULTAT : "contient"
+    ANALYSE ||--o{ RESULTAT : "concerne"
+    VALEUR_REFERENCE ||--o{ RESULTAT : "reference"
+    DEMANDE_ANALYSE ||--|| FACTURE : "genere"
+    UTILISATEUR ||--o{ JOURNAL_ACTION : "journalise"
+        </div>
+    </section>
+
+    <section>
+        <h2>3. Diagramme de cas d'utilisation UML</h2>
+        <div class="mermaid">
+flowchart LR
+    ACC["Agent d'accueil"]
+    TECH["Technicien"]
+    BIO["Biologiste"]
+    PAT["Patient"]
+    ADM["Administrateur"]
+
+    subgraph SYS["Systeme LAME Libreville"]
+        UC_AUTH(["S1 : S'authentifier"])
+        UC_DASH(["S7 : Tableau de bord KPI"])
+        UC_PAT(["F1 : Gerer les patients"])
+        UC_DEM(["F1/F7 : Gerer demandes"])
+        UC_FAC(["F8 : Facturer et encaisser"])
+        UC_CAT(["F2 : Gerer catalogue et references"])
+        UC_SAISIE(["F3 : Saisir resultats"])
+        UC_ANORM(["F5/R2 : Signaler valeur anormale"])
+        UC_VAL(["F4/R1 : Valider resultats"])
+        UC_REM(["F6/R3 : Editer et remettre compte rendu"])
+        UC_PDF(["Exporter PDF"])
+        UC_PORTAIL(["E1 : Consulter resultats valides"])
+        UC_API(["E2 : API REST resultats"])
+        UC_JRN(["S8 : Consulter journal"])
+        UC_USERS(["Gerer comptes utilisateurs"])
+    end
+
+    ACC --> UC_DASH
+    ACC --> UC_PAT
+    ACC --> UC_DEM
+    ACC --> UC_FAC
+    ACC --> UC_REM
+    TECH --> UC_DASH
+    TECH --> UC_SAISIE
+    BIO --> UC_DASH
+    BIO --> UC_CAT
+    BIO --> UC_VAL
+    BIO --> UC_REM
+    BIO --> UC_JRN
+    PAT --> UC_PORTAIL
+    PAT --> UC_API
+    ADM --> UC_USERS
+    ADM --> UC_JRN
+    ADM --> UC_DASH
+
+    UC_DEM -.->|"&lt;&lt;include&gt;&gt;"| UC_FAC
+    UC_SAISIE -.->|"&lt;&lt;include&gt;&gt;"| UC_ANORM
+    UC_PDF -.->|"&lt;&lt;extend&gt;&gt;"| UC_REM
+    UC_PORTAIL -.->|"&lt;&lt;include&gt;&gt;"| UC_AUTH
+    UC_SAISIE -.->|"&lt;&lt;include&gt;&gt;"| UC_AUTH
+    UC_VAL -.->|"&lt;&lt;include&gt;&gt;"| UC_AUTH
+    UC_DEM -.->|"&lt;&lt;include&gt;&gt;"| UC_AUTH
+        </div>
+    </section>
+
+    <section>
+        <h2>4. Diagramme de classes UML</h2>
+        <div class="mermaid">
+classDiagram
+    class Role {
+        &lt;&lt;enumeration&gt;&gt;
+        ADMIN
+        ACCUEIL
+        TECHNICIEN
+        BIOLOGISTE
+        PATIENT
+    }
+    class Sexe {
+        &lt;&lt;enumeration&gt;&gt;
+        M
+        F
+    }
+    class StatutDemande {
+        &lt;&lt;enumeration&gt;&gt;
+        RECU
+        EN_COURS
+        VALIDE
+        REMIS
+    }
+    class StatutPaiement {
+        &lt;&lt;enumeration&gt;&gt;
+        EN_ATTENTE
+        PARTIELLE
+        PAYEE
+    }
+    class ModePaiement {
+        &lt;&lt;enumeration&gt;&gt;
+        ESPECES
+        AIRTEL_MONEY
+        MOOV_MONEY
+        CARTE
+        ASSURANCE_CNAMGS
+    }
+    class NiveauAlerte {
+        &lt;&lt;enumeration&gt;&gt;
+        NORMAL
+        BAS
+        ELEVE
+    }
+    class Utilisateur {
+        -Long id
+        -String username
+        -String motDePasse
+        -String nomComplet
+        -String email
+        -Role role
+        -boolean actif
+    }
+    class Patient {
+        -Long id
+        -String codePatient
+        -String nom
+        -String prenom
+        -LocalDate dateNaissance
+        -Sexe sexe
+        -String telephone
+        +getAge() int
+        +getNomComplet() String
+    }
+    class Analyse {
+        -Long id
+        -String code
+        -String libelle
+        -String categorie
+        -BigDecimal tarif
+        -Integer delaiHeures
+        -boolean actif
+    }
+    class ValeurReference {
+        -Long id
+        -String parametre
+        -String unite
+        -String sexeApplicable
+        -Integer ageMin
+        -Integer ageMax
+        -BigDecimal borneMin
+        -BigDecimal borneMax
+    }
+    class DemandeAnalyse {
+        -Long id
+        -String reference
+        -LocalDateTime dateDemande
+        -String medecinPrescripteur
+        -StatutDemande statut
+        +isTousResultatsValides() boolean
+        +getNombreResultatsValides() long
+        +getNombreResultatsAnormaux() long
+    }
+    class Resultat {
+        -Long id
+        -BigDecimal valeurNumerique
+        -String valeurTexte
+        -String unite
+        -BigDecimal borneMinSnapshot
+        -BigDecimal borneMaxSnapshot
+        -boolean anormal
+        -NiveauAlerte niveauAlerte
+        -boolean valide
+        +isSaisi() boolean
+    }
+    class Facture {
+        -Long id
+        -String numero
+        -BigDecimal montantTotal
+        -BigDecimal montantPaye
+        -StatutPaiement statutPaiement
+        -ModePaiement modePaiement
+        +getResteAPayer() BigDecimal
+    }
+    class JournalAction {
+        -Long id
+        -String utilisateur
+        -String action
+        -String entite
+        -Long entiteId
+        -String details
+        -LocalDateTime dateAction
+    }
+
+    Utilisateur "0..1" -- "0..1" Patient : associe
+    Patient "1" -- "0..*" DemandeAnalyse : effectue
+    Analyse "1" *-- "0..*" ValeurReference : definit
+    DemandeAnalyse "1" *-- "1..*" Resultat : contient
+    Analyse "1" -- "0..*" Resultat : concerne
+    ValeurReference "0..1" -- "0..*" Resultat : reference
+    DemandeAnalyse "1" *-- "1" Facture : genere
+    Utilisateur ..> Role
+    Patient ..> Sexe
+    DemandeAnalyse ..> StatutDemande
+    Resultat ..> NiveauAlerte
+    Facture ..> StatutPaiement
+    Facture ..> ModePaiement
+        </div>
+    </section>
+
+    <section>
+        <h2>5. Diagramme de séquence UML — Cycle d'une demande et règles R1, R2, R3</h2>
+        <div class="mermaid">
+sequenceDiagram
+    actor Accueil as Agent d'accueil
+    actor Tech as Technicien
+    actor Bio as Biologiste
+    actor Pat as Patient
+    participant DemSvc as DemandeAnalyseService
+    participant ResSvc as ResultatService
+    participant PdfSvc as CompteRenduPdfService
+    participant DB as Base MySQL
+
+    Accueil->>DemSvc: creerDemande(patient, analyses[])
+    DemSvc->>DB: Demande RECU + Resultats + Facture (F1, F8)
+    DB-->>Accueil: Reference DEM-2026-XXXX
+
+    Tech->>ResSvc: saisirResultat(resultatId, valeur)
+    alt Resultat deja valide (R1)
+        ResSvc-->>Tech: BusinessRuleException (Verrouille)
+    else Resultat modifiable
+        ResSvc->>ResSvc: Controle bornes de reference (R2)
+        ResSvc->>DB: Sauvegarde valeur + alerte + Demande EN_COURS
+        DB-->>Tech: Enregistre (Normal / ANORMAL)
+    end
+
+    Bio->>ResSvc: validerResultat(resultatId, interpretation)
+    ResSvc->>DB: valide = true + si tous valides alors Demande VALIDE
+    DB-->>Bio: Validation confirmee
+
+    Accueil->>DemSvc: marquerCommeRemis(demandeId)
+    alt Resultats non tous valides (R3)
+        DemSvc-->>Accueil: BusinessRuleException (Remise bloquee)
+    else Tous valides
+        DemSvc->>DB: Demande REMIS + dateRemise
+        Accueil->>PdfSvc: genererCompteRenduPdf(demande)
+        PdfSvc-->>Accueil: Compte rendu PDF officiel (F6)
+    end
+
+    Pat->>DB: Consultation /espace-patient ou /api/v1/resultats/mes-resultats (E1/E2)
+    DB-->>Pat: Uniquement ses resultats valides
+        </div>
+    </section>
+
+    <section>
+        <h2>6. Diagramme d'états-transitions UML (F7)</h2>
+        <div class="mermaid">
+stateDiagram-v2
+    [*] --> RECU : Creation demande (F1) + Facture (F8)
+    RECU --> EN_COURS : Premiere saisie technicien (F3)
+    EN_COURS --> EN_COURS : Saisies et validations partielles (R1, R2)
+    EN_COURS --> VALIDE : Tous les resultats valides par biologiste (F4)
+    VALIDE --> REMIS : Remise officielle du compte rendu (R3)
+    REMIS --> [*]
+        </div>
+    </section>
+</div>
+</body>
+</html>

@@ -51,10 +51,129 @@ L'application web réalisée sous **Spring Boot 3** vise à informatiser l'ensem
 
 ## 3. Conception : MCD, modèle relationnel, diagrammes UML
 
-### 3.1 Modèle Conceptuel / Entité-Association (MCD)
+> Le dossier complet de conception (MCD Merise avec justification des cardinalités, MLD, cas d'utilisation, diagramme de classes complet, diagramme de séquence et états-transitions) est également disponible séparément dans [CONCEPTION_MCD_DIAGRAMMES.md](CONCEPTION_MCD_DIAGRAMMES.md) et en version visualisable/imprimable dans [diagrammes.html](diagrammes.html).
+
+### 3.1 Modèle Conceptuel de Données (MCD — Merise)
+
+```mermaid
+flowchart TD
+    E_USER["UTILISATEUR (id, username, nom_complet, email, role, actif)"]
+    E_PAT["PATIENT (id, code_patient, nom, prenom, date_naissance, sexe, telephone)"]
+    E_DEM["DEMANDE_ANALYSE (id, reference, date_demande, prescripteur, statut)"]
+    E_RES["RESULTAT (id, valeur_numerique, unite, anormal, niveau_alerte, valide)"]
+    E_ANA["ANALYSE (id, code, libelle, categorie, tarif, delai_heures)"]
+    E_VREF["VALEUR_REFERENCE (id, parametre, unite, sexe_applicable, borne_min, borne_max)"]
+    E_FAC["FACTURE (id, numero, montant_total, montant_paye, statut_paiement)"]
+    E_JRN["JOURNAL_ACTION (id, utilisateur, action, entite, date_action)"]
+
+    A_COMPTE{{"POSSEDER_COMPTE"}}
+    A_EFF{{"EFFECTUER"}}
+    A_COMP{{"COMPORTER"}}
+    A_CONC{{"CONCERNER"}}
+    A_DEF{{"DEFINIR"}}
+    A_REF{{"REFERENCER"}}
+    A_FACT{{"FACTURER"}}
+    A_TRAC{{"TRACER"}}
+
+    E_USER ---|"0,1"| A_COMPTE
+    A_COMPTE ---|"0,1"| E_PAT
+    E_PAT ---|"0,N"| A_EFF
+    A_EFF ---|"1,1"| E_DEM
+    E_DEM ---|"1,N"| A_COMP
+    A_COMP ---|"1,1"| E_RES
+    E_ANA ---|"0,N"| A_CONC
+    A_CONC ---|"1,1"| E_RES
+    E_ANA ---|"0,N"| A_DEF
+    A_DEF ---|"1,1"| E_VREF
+    E_VREF ---|"0,N"| A_REF
+    A_REF ---|"0,1"| E_RES
+    E_DEM ---|"1,1"| A_FACT
+    A_FACT ---|"1,1"| E_FAC
+    E_USER ---|"0,N"| A_TRAC
+    A_TRAC ---|"1,1"| E_JRN
+```
+
+### 3.2 Modèle Entité-Association détaillé et Modèle Relationnel (MLD)
 
 ```mermaid
 erDiagram
+    UTILISATEUR {
+        bigint id PK
+        varchar username UK
+        varchar mot_de_passe
+        varchar nom_complet
+        varchar email UK
+        varchar role
+        boolean actif
+    }
+    PATIENT {
+        bigint id PK
+        varchar code_patient UK
+        varchar nom
+        varchar prenom
+        date date_naissance
+        varchar sexe
+        varchar telephone
+        bigint utilisateur_id FK
+    }
+    ANALYSE {
+        bigint id PK
+        varchar code UK
+        varchar libelle
+        varchar categorie
+        decimal tarif
+        int delai_heures
+        boolean actif
+    }
+    VALEUR_REFERENCE {
+        bigint id PK
+        bigint analyse_id FK
+        varchar parametre
+        varchar unite
+        varchar sexe_applicable
+        int age_min
+        int age_max
+        decimal borne_min
+        decimal borne_max
+    }
+    DEMANDE_ANALYSE {
+        bigint id PK
+        varchar reference UK
+        bigint patient_id FK
+        datetime date_demande
+        varchar statut
+        varchar cree_par
+    }
+    RESULTAT {
+        bigint id PK
+        bigint demande_analyse_id FK
+        bigint analyse_id FK
+        bigint valeur_reference_id FK
+        decimal valeur_numerique
+        decimal borne_min_snapshot
+        decimal borne_max_snapshot
+        boolean anormal
+        varchar niveau_alerte
+        boolean valide
+    }
+    FACTURE {
+        bigint id PK
+        varchar numero UK
+        bigint demande_analyse_id FK
+        decimal montant_total
+        decimal montant_paye
+        varchar statut_paiement
+        varchar mode_paiement
+    }
+    JOURNAL_ACTION {
+        bigint id PK
+        varchar utilisateur
+        varchar action
+        varchar entite
+        bigint entite_id
+        datetime date_action
+    }
+
     UTILISATEUR ||--o| PATIENT : "associe"
     PATIENT ||--o{ DEMANDE_ANALYSE : "effectue"
     ANALYSE ||--o{ VALEUR_REFERENCE : "definit"
@@ -62,69 +181,176 @@ erDiagram
     ANALYSE ||--o{ RESULTAT : "concerne"
     VALEUR_REFERENCE ||--o{ RESULTAT : "reference"
     DEMANDE_ANALYSE ||--|| FACTURE : "genere"
-    JOURNAL_ACTION }o--|| UTILISATEUR : "trace"
+    UTILISATEUR ||--o{ JOURNAL_ACTION : "journalise"
 ```
 
-### 3.2 Modèle Relationnel (MLD)
 Les tables sont nommées en `snake_case` conformément à l'Annexe D :
 - `utilisateurs(id, username, mot_de_passe, nom_complet, email, role, actif, date_creation)`
-- `patients(id, code_patient, nom, prenom, date_naissance, sexe, telephone, email, adresse, utilisateur_id, date_creation)`
+- `patients(id, code_patient, nom, prenom, date_naissance, sexe, telephone, email, adresse, #utilisateur_id, date_creation)`
 - `analyses(id, code, libelle, categorie, tarif, delai_heures, description, actif)`
-- `valeurs_reference(id, analyse_id, parametre, unite, sexe_applicable, age_min, age_max, borne_min, borne_max, commentaire)`
-- `demandes_analyse(id, reference, patient_id, date_demande, medecin_prescripteur, observations, statut, cree_par, date_validation, date_remise)`
-- `resultats(id, demande_analyse_id, analyse_id, valeur_reference_id, valeur_numerique, valeur_texte, unite, borne_min_snapshot, borne_max_snapshot, anormal, niveau_alerte, valide, commentaire_technique, interpretation_biologiste, saisi_par, date_saisie, valide_par, date_validation)`
-- `factures(id, numero, demande_analyse_id, date_emission, montant_total, montant_paye, statut_paiement, mode_paiement, date_paiement, observations)`
+- `valeurs_reference(id, #analyse_id, parametre, unite, sexe_applicable, age_min, age_max, borne_min, borne_max, commentaire)`
+- `demandes_analyse(id, reference, #patient_id, date_demande, medecin_prescripteur, observations, statut, cree_par, date_validation, date_remise)`
+- `resultats(id, #demande_analyse_id, #analyse_id, #valeur_reference_id, valeur_numerique, valeur_texte, unite, borne_min_snapshot, borne_max_snapshot, anormal, niveau_alerte, valide, commentaire_technique, interpretation_biologiste, saisi_par, date_saisie, valide_par, date_validation)`
+- `factures(id, numero, #demande_analyse_id, date_emission, montant_total, montant_paye, statut_paiement, mode_paiement, date_paiement, observations)`
 - `journal_actions(id, utilisateur, action, entite, entite_id, details, date_action)`
 
 ### 3.3 Diagramme de cas d'utilisation
 
 ```mermaid
 flowchart LR
-    ACC((Agent d'accueil)) --> UC1[Gerer patients et demandes F1]
-    ACC --> UC2[Encaisser factures F8]
-    ACC --> UC3[Remettre compte rendu R3]
-    TECH((Technicien)) --> UC4[Saisir resultats F3]
-    BIO((Biologiste)) --> UC5[Gerer catalogue et references F2]
-    BIO --> UC6[Valider resultats F4]
-    BIO --> UC7[Consulter journal S8]
-    PAT((Patient)) --> UC8[Consulter resultats valides E1/E2]
-    ADM((Administrateur)) --> UC9[Gerer comptes utilisateurs]
+    ACC["Agent d'accueil"]
+    TECH["Technicien"]
+    BIO["Biologiste"]
+    PAT["Patient"]
+    ADM["Administrateur"]
+
+    subgraph SYS["Systeme LAME Libreville"]
+        UC_AUTH(["S1 : S'authentifier"])
+        UC_DASH(["S7 : Tableau de bord KPI"])
+        UC_PAT(["F1 : Gerer les patients"])
+        UC_DEM(["F1/F7 : Enregistrer et suivre demandes"])
+        UC_FAC(["F8 : Facturer et encaisser"])
+        UC_CAT(["F2 : Gerer catalogue et references"])
+        UC_SAISIE(["F3 : Saisir resultats"])
+        UC_ANORM(["F5/R2 : Signaler valeur anormale"])
+        UC_VAL(["F4/R1 : Valider resultats"])
+        UC_REM(["F6/R3 : Editer et remettre compte rendu"])
+        UC_PDF(["Exporter PDF"])
+        UC_PORTAIL(["E1 : Consulter resultats valides"])
+        UC_API(["E2 : API REST resultats"])
+        UC_JRN(["S8 : Consulter journal"])
+        UC_USERS(["Gerer comptes utilisateurs"])
+    end
+
+    ACC --> UC_DASH
+    ACC --> UC_PAT
+    ACC --> UC_DEM
+    ACC --> UC_FAC
+    ACC --> UC_REM
+    TECH --> UC_DASH
+    TECH --> UC_SAISIE
+    BIO --> UC_DASH
+    BIO --> UC_CAT
+    BIO --> UC_VAL
+    BIO --> UC_REM
+    BIO --> UC_JRN
+    PAT --> UC_PORTAIL
+    PAT --> UC_API
+    ADM --> UC_USERS
+    ADM --> UC_JRN
+    ADM --> UC_DASH
+
+    UC_DEM -.->|"<<include>>"| UC_FAC
+    UC_SAISIE -.->|"<<include>>"| UC_ANORM
+    UC_PDF -.->|"<<extend>>"| UC_REM
+    UC_PORTAIL -.->|"<<include>>"| UC_AUTH
+    UC_SAISIE -.->|"<<include>>"| UC_AUTH
+    UC_VAL -.->|"<<include>>"| UC_AUTH
+    UC_DEM -.->|"<<include>>"| UC_AUTH
 ```
 
-### 3.4 Diagramme de classes simplifié (domaine et services)
+### 3.4 Diagramme de classes UML complet
 
 ```mermaid
 classDiagram
+    class Utilisateur {
+        -Long id
+        -String username
+        -String motDePasse
+        -String nomComplet
+        -String email
+        -Role role
+        -boolean actif
+    }
+    class Patient {
+        -Long id
+        -String codePatient
+        -String nom
+        -String prenom
+        -LocalDate dateNaissance
+        -Sexe sexe
+        -String telephone
+        +getAge() int
+        +getNomComplet() String
+    }
+    class Analyse {
+        -Long id
+        -String code
+        -String libelle
+        -String categorie
+        -BigDecimal tarif
+        -Integer delaiHeures
+        -boolean actif
+    }
+    class ValeurReference {
+        -Long id
+        -String parametre
+        -String unite
+        -String sexeApplicable
+        -Integer ageMin
+        -Integer ageMax
+        -BigDecimal borneMin
+        -BigDecimal borneMax
+    }
     class DemandeAnalyse {
-        +String reference
-        +StatutDemande statut
+        -Long id
+        -String reference
+        -LocalDateTime dateDemande
+        -StatutDemande statut
         +isTousResultatsValides() boolean
+        +getNombreResultatsValides() long
+        +getNombreResultatsAnormaux() long
     }
     class Resultat {
-        +BigDecimal valeurNumerique
-        +boolean anormal
-        +NiveauAlerte niveauAlerte
-        +boolean valide
+        -Long id
+        -BigDecimal valeurNumerique
+        -String valeurTexte
+        -String unite
+        -BigDecimal borneMinSnapshot
+        -BigDecimal borneMaxSnapshot
+        -boolean anormal
+        -NiveauAlerte niveauAlerte
+        -boolean valide
+        +isSaisi() boolean
     }
     class Facture {
-        +String numero
-        +BigDecimal montantTotal
-        +BigDecimal montantPaye
-        +StatutPaiement statutPaiement
+        -Long id
+        -String numero
+        -BigDecimal montantTotal
+        -BigDecimal montantPaye
+        -StatutPaiement statutPaiement
+        -ModePaiement modePaiement
         +getResteAPayer() BigDecimal
     }
-    class ResultatService {
-        +saisirResultat()
-        +validerResultat()
+    class JournalAction {
+        -Long id
+        -String utilisateur
+        -String action
+        -String entite
+        -Long entiteId
+        -String details
+        -LocalDateTime dateAction
     }
-    class DemandeAnalyseService {
-        +creerDemande()
-        +marquerCommeRemis()
-    }
-    DemandeAnalyse "1" *-- "1..*" Resultat
-    DemandeAnalyse "1" *-- "1" Facture
-    ResultatService ..> Resultat
-    DemandeAnalyseService ..> DemandeAnalyse
+
+    Utilisateur "0..1" -- "0..1" Patient : associe
+    Patient "1" -- "0..*" DemandeAnalyse : effectue
+    Analyse "1" *-- "0..*" ValeurReference : definit
+    DemandeAnalyse "1" *-- "1..*" Resultat : contient
+    Analyse "1" -- "0..*" Resultat : concerne
+    ValeurReference "0..1" -- "0..*" Resultat : reference
+    DemandeAnalyse "1" *-- "1" Facture : genere
+```
+
+### 3.5 Diagramme d'états-transitions de la demande (F7)
+
+```mermaid
+stateDiagram-v2
+    [*] --> RECU : Creation de la demande (F1) + Facture (F8)
+    RECU --> EN_COURS : Saisie du premier resultat par le technicien (F3)
+    EN_COURS --> EN_COURS : Saisies / validations partielles (R1, R2)
+    EN_COURS --> VALIDE : Validation du dernier resultat par le biologiste (F4)
+    VALIDE --> REMIS : Remise officielle du compte rendu (R3 verifiee)
+    REMIS --> [*]
 ```
 
 ---
