@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -63,8 +64,11 @@ public interface DemandeAnalyseRepository extends JpaRepository<DemandeAnalyse, 
     @Query("SELECT DISTINCT d FROM DemandeAnalyse d "
          + "JOIN FETCH d.patient p "
          + "LEFT JOIN FETCH d.facture "
+         + "LEFT JOIN FETCH d.resultats r "
+         + "LEFT JOIN FETCH r.analyse "
          + "WHERE d.statut IN :statuts ORDER BY d.dateDemande DESC")
     List<DemandeAnalyse> findByStatutInWithPatient(@Param("statuts") List<StatutDemande> statuts);
 
+    @EntityGraph(attributePaths = {"patient"})
     List<DemandeAnalyse> findTop5ByOrderByDateDemandeDesc();
 }
