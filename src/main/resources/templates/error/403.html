@@ -3,8 +3,8 @@
 <head th:replace="~{fragments/layout :: head('Accès refusé (403)')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<div class="container py-5 text-center">
-    <div class="card shadow-sm border-0 p-5 mx-auto" style="max-width: 600px;">
+<div class="container px-3 py-4 py-sm-5 text-center">
+    <div class="card shadow-sm border-0 p-4 p-sm-5 mx-auto" style="max-width: 600px;">
         <i class="bi bi-shield-lock-fill text-danger display-1"></i>
         <h2 class="fw-bold mt-3">Accès refusé (403)</h2>
         <p class="text-muted" th:text="${message ?: 'Vous ne disposez pas des droits nécessaires pour accéder à cette page.'}">Accès refusé</p>

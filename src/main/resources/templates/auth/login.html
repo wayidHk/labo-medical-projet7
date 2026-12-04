@@ -1,33 +1,35 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Connexion')}"></head>
-<body class="bg-light">
+<body class="bg-light d-flex align-items-center justify-content-center min-vh-100 py-4 px-2 px-sm-3">
 
-<div class="container py-5">
+<div class="container">
     <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card shadow border-0 rounded-4">
-                <div class="card-header navbar-lame text-white text-center py-4 rounded-top-4">
+        <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+            <div class="card shadow border-0 rounded-4 overflow-hidden">
+                <div class="card-header navbar-lame text-white text-center py-4 px-3">
                     <i class="bi bi-heart-pulse-fill fs-1"></i>
                     <h4 class="mt-2 mb-0 fw-bold">LAME Libreville</h4>
-                    <small class="opacity-75">Gestion du Laboratoire d'Analyses Médicales</small>
+                    <small class="opacity-75 d-block">Gestion du Laboratoire d'Analyses Médicales</small>
                 </div>
-                <div class="card-body p-4">
-                    <div th:if="${param.error}" class="alert alert-danger py-2">
+                <div class="card-body p-3 p-sm-4">
+                    <div th:if="${param.error}" class="alert alert-danger py-2 small">
                         <i class="bi bi-exclamation-circle me-1"></i>Identifiant ou mot de passe incorrect.
                     </div>
-                    <div th:if="${param.logout}" class="alert alert-info py-2">
+                    <div th:if="${param.logout}" class="alert alert-info py-2 small">
                         <i class="bi bi-info-circle me-1"></i>Vous avez été déconnecté avec succès.
                     </div>
 
                     <form th:action="@{/login}" method="post">
                         <div class="mb-3">
                             <label for="username" class="form-label fw-semibold">Nom d'utilisateur</label>
-                            <input type="text" id="username" name="username" class="form-control" required autofocus placeholder="Ex. accueil, technicien, biologiste...">
+                            <input type="text" id="username" name="username" class="form-control" required autofocus
+                                   autocomplete="username" placeholder="Ex. accueil, technicien, biologiste...">
                         </div>
                         <div class="mb-3">
                             <label for="password" class="form-label fw-semibold">Mot de passe</label>
-                            <input type="password" id="password" name="password" class="form-control" required placeholder="Votre mot de passe">
+                            <input type="password" id="password" name="password" class="form-control" required
+                                   autocomplete="current-password" placeholder="Votre mot de passe">
                         </div>
                         <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
                             <i class="bi bi-box-arrow-in-right me-1"></i>Se connecter

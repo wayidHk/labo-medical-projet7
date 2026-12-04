@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Contrôle et validation biologique')}"> </head>
+<head th:replace="~{fragments/layout :: head('Contrôle et validation biologique')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container-fluid px-4 py-4">
+<main class="container-fluid lame-main px-2 px-sm-3 px-md-4 py-3 py-md-4">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div class="page-header">
         <div>
-            <h2 class="fw-bold mb-0">Validation biologique — <span th:text="${demande.reference}"></span></h2>
-            <p class="text-muted mb-0">Patient : <strong th:text="${demande.patient.nomComplet}"></strong></p>
+            <h2 class="fw-bold mb-1">Validation biologique — <span th:text="${demande.reference}"></span></h2>
+            <p class="text-muted mb-0 small">Patient : <strong th:text="${demande.patient.nomComplet}"></strong></p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="page-actions">
             <form th:if="${!demande.tousResultatsValides}"
-                  th:action="@{/resultats/biologiste/demande/{id}/valider-tout(id=${demande.id})}" method="post">
+                  th:action="@{/resultats/biologiste/demande/{id}/valider-tout(id=${demande.id})}" method="post" class="m-0">
                 <button type="submit" class="btn btn-success"><i class="bi bi-check2-all me-1"></i>Tout valider</button>
             </form>
             <a th:href="@{/demandes/{id}(id=${demande.id})}" class="btn btn-outline-primary">Voir la demande</a>
@@ -24,7 +24,7 @@
 
     <div class="card sidebar-card">
         <div class="table-responsive">
-            <table class="table align-middle mb-0">
+            <table class="table align-middle mb-0 table-responsive-cards">
                 <thead class="table-light">
                 <tr>
                     <th>Analyse</th>
@@ -37,30 +37,33 @@
                 </thead>
                 <tbody>
                 <tr th:each="r : ${demande.resultats}" th:classappend="${r.anormal} ? 'table-anormal'">
-                    <td>
-                        <strong th:text="${r.analyse.code}"></strong>
-                        <div class="small" th:text="${r.analyse.libelle}"></div>
+                    <td data-label="Analyse">
+                        <div>
+                            <strong th:text="${r.analyse.code}"></strong>
+                            <div class="small" th:text="${r.analyse.libelle}"></div>
+                        </div>
                     </td>
-                    <td class="fw-bold">
+                    <td data-label="Valeur" class="fw-bold">
                         <span th:if="${r.valeurNumerique != null}" th:text="${r.valeurNumerique} + ' ' + (${r.unite ?: ''})"></span>
                         <span th:if="${r.valeurNumerique == null and r.valeurTexte != null}" th:text="${r.valeurTexte}"></span>
                         <span th:if="${!r.saisi}" class="text-muted fst-italic">Non saisi</span>
                     </td>
-                    <td class="small">
+                    <td data-label="Référence" class="small">
                         <span th:if="${r.borneMinSnapshot != null}" th:text="${r.borneMinSnapshot} + ' - ' + ${r.borneMaxSnapshot} + ' ' + (${r.unite ?: ''})"></span>
                         <span th:unless="${r.borneMinSnapshot != null}">-</span>
                     </td>
-                    <td>
+                    <td data-label="Alerte (F5)">
                         <span th:if="${r.anormal}" class="badge bg-danger">ANORMAL (<span th:text="${r.niveauAlerte.libelle}"></span>)</span>
                         <span th:if="${!r.anormal and r.saisi}" class="badge bg-success">Normal</span>
+                        <span th:if="${!r.saisi}" class="text-muted">-</span>
                     </td>
-                    <td class="small" th:text="${r.commentaireTechnique ?: '-'}"></td>
-                    <td>
+                    <td data-label="Commentaire" class="small" th:text="${r.commentaireTechnique ?: '-'}"></td>
+                    <td data-label="Validation" class="td-stack">
                         <div th:if="${r.valide}">
                             <span class="badge bg-primary"><i class="bi bi-lock-fill me-1"></i>Validé par <span th:text="${r.validePar}"></span></span>
                             <div class="small text-muted mt-1" th:text="${r.interpretationBiologiste}"></div>
                         </div>
-                        <form th:if="${!r.valide}" th:action="@{/resultats/biologiste/{id}/valider(id=${r.id})}" method="post" class="d-flex gap-2">
+                        <form th:if="${!r.valide}" th:action="@{/resultats/biologiste/{id}/valider(id=${r.id})}" method="post" class="d-flex flex-column flex-sm-row gap-2">
                             <input type="hidden" name="demandeId" th:value="${demande.id}">
                             <input type="text" name="interpretationBiologiste" class="form-control form-control-sm"
                                    placeholder="Interprétation médicale (optionnel)" th:value="${r.interpretationBiologiste}">

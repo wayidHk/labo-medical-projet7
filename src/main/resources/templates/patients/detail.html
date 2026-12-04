@@ -4,15 +4,15 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container-fluid px-4 py-4">
+<main class="container-fluid lame-main px-2 px-sm-3 px-md-4 py-3 py-md-4">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="page-header">
         <div>
-            <h2 class="fw-bold mb-0" th:text="${patient.nomComplet}">Patient</h2>
+            <h2 class="fw-bold mb-1" th:text="${patient.nomComplet}">Patient</h2>
             <span class="badge bg-primary" th:text="${patient.codePatient}">PAT</span>
         </div>
-        <div class="d-flex gap-2">
+        <div class="page-actions">
             <a th:href="@{/demandes/nouveau(patientId=${patient.id})}" class="btn btn-primary"
                sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')">
                 <i class="bi bi-plus-circle me-1"></i>Nouvelle demande
@@ -23,8 +23,8 @@
         </div>
     </div>
 
-    <div class="row g-4">
-        <div class="col-md-4">
+    <div class="row g-3 g-md-4">
+        <div class="col-12 col-lg-4">
             <div class="card sidebar-card p-3">
                 <h5 class="fw-bold border-bottom pb-2">Informations civiles</h5>
                 <dl class="row mb-0 small">
@@ -32,12 +32,12 @@
                     <dd class="col-7 fw-semibold" th:text="${patient.codePatient}"></dd>
                     <dt class="col-5">Sexe</dt>
                     <dd class="col-7" th:text="${patient.sexe.libelle}"></dd>
-                    <dt class="col-5">Date naissance</dt>
+                    <dt class="col-5">Naissance</dt>
                     <dd class="col-7"><span th:text="${#temporals.format(patient.dateNaissance, 'dd/MM/yyyy')}"></span> (<span th:text="${patient.age}"></span> ans)</dd>
                     <dt class="col-5">Téléphone</dt>
                     <dd class="col-7" th:text="${patient.telephone}"></dd>
                     <dt class="col-5">E-mail</dt>
-                    <dd class="col-7" th:text="${patient.email ?: '-'}"></dd>
+                    <dd class="col-7 text-break" th:text="${patient.email ?: '-'}"></dd>
                     <dt class="col-5">Adresse</dt>
                     <dd class="col-7" th:text="${patient.adresse ?: '-'}"></dd>
                     <dt class="col-5">Compte portail</dt>
@@ -45,13 +45,13 @@
                 </dl>
             </div>
         </div>
-        <div class="col-md-8">
+        <div class="col-12 col-lg-8">
             <div class="card sidebar-card">
                 <div class="card-header bg-white py-3">
                     <h5 class="mb-0 fw-bold">Historique des demandes d'analyses</h5>
                 </div>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 table-responsive-cards">
                         <thead class="table-light">
                         <tr>
                             <th>Référence</th>
@@ -63,14 +63,14 @@
                         </thead>
                         <tbody>
                         <tr th:if="${#lists.isEmpty(demandes)}">
-                            <td colspan="5" class="text-center text-muted py-4">Aucune demande enregistrée pour ce patient.</td>
+                            <td colspan="5" class="text-center text-muted py-4 td-empty">Aucune demande enregistrée pour ce patient.</td>
                         </tr>
                         <tr th:each="d : ${demandes}">
-                            <td class="fw-semibold" th:text="${d.reference}"></td>
-                            <td th:text="${#temporals.format(d.dateDemande, 'dd/MM/yyyy HH:mm')}"></td>
-                            <td th:text="${d.medecinPrescripteur ?: '-'}"></td>
-                            <td><span class="badge" th:classappend="'badge-statut-' + ${d.statut.name()}" th:text="${d.statut.libelle}"></span></td>
-                            <td class="text-end">
+                            <td data-label="Référence" class="fw-semibold" th:text="${d.reference}"></td>
+                            <td data-label="Date" th:text="${#temporals.format(d.dateDemande, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td data-label="Prescripteur" th:text="${d.medecinPrescripteur ?: '-'}"></td>
+                            <td data-label="Statut"><span class="badge" th:classappend="'badge-statut-' + ${d.statut.name()}" th:text="${d.statut.libelle}"></span></td>
+                            <td data-label="Action" class="text-end">
                                 <a th:href="@{/demandes/{id}(id=${d.id})}" class="btn btn-sm btn-outline-primary">Ouvrir</a>
                             </td>
                         </tr>

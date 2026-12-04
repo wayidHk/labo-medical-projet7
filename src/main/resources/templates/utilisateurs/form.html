@@ -4,38 +4,38 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container py-4">
+<main class="container px-2 px-sm-3 py-3 py-md-4">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
     <div class="card sidebar-card mx-auto" style="max-width: 680px;">
         <div class="card-header bg-white py-3">
             <h4 class="mb-0 fw-bold" th:text="${edition} ? 'Modifier le compte utilisateur' : 'Créer un compte utilisateur'"></h4>
         </div>
-        <div class="card-body p-4">
+        <div class="card-body p-3 p-md-4">
             <form th:action="${edition} ? @{/utilisateurs/{id}(id=${utilisateurForm.id})} : @{/utilisateurs}"
                   th:object="${utilisateurForm}" method="post" novalidate>
                 <div class="row g-3">
-                    <div class="col-md-6">
+                    <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold">Nom d'utilisateur *</label>
                         <input type="text" th:field="*{username}" class="form-control" th:errorclass="is-invalid">
                         <div class="invalid-feedback" th:errors="*{username}"></div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold" th:text="${edition} ? 'Nouveau mot de passe (optionnel)' : 'Mot de passe *'"></label>
                         <input type="password" th:field="*{motDePasse}" class="form-control" th:errorclass="is-invalid">
                         <div class="invalid-feedback" th:errors="*{motDePasse}"></div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold">Nom complet *</label>
                         <input type="text" th:field="*{nomComplet}" class="form-control" th:errorclass="is-invalid">
                         <div class="invalid-feedback" th:errors="*{nomComplet}"></div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold">E-mail *</label>
                         <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid">
                         <div class="invalid-feedback" th:errors="*{email}"></div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold">Rôle *</label>
                         <select th:field="*{role}" class="form-select" th:errorclass="is-invalid">
                             <option value="">-- Choisir --</option>
@@ -43,14 +43,14 @@
                         </select>
                         <div class="invalid-feedback" th:errors="*{role}"></div>
                     </div>
-                    <div class="col-md-6 d-flex align-items-end">
+                    <div class="col-12 col-md-6 d-flex align-items-end">
                         <div class="form-check">
                             <input type="checkbox" th:field="*{actif}" class="form-check-input" id="userActif">
                             <label class="form-check-label" for="userActif">Compte actif</label>
                         </div>
                     </div>
                 </div>
-                <div class="mt-4 d-flex gap-2">
+                <div class="mt-4 d-grid d-sm-flex gap-2">
                     <button type="submit" class="btn btn-primary">Enregistrer</button>
                     <a th:href="@{/utilisateurs}" class="btn btn-outline-secondary">Annuler</a>
                 </div>
