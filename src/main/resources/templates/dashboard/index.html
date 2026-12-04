@@ -4,46 +4,46 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container-fluid px-4 py-4">
+<main class="container-fluid lame-main px-2 px-sm-3 px-md-4 py-3 py-md-4">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="page-header">
         <div>
-            <h2 class="fw-bold mb-0"><i class="bi bi-speedometer2 text-primary me-2"></i>Tableau de bord du laboratoire</h2>
-            <p class="text-muted mb-0">Vue synthétique de l'activité et du suivi des analyses médicales</p>
+            <h2 class="fw-bold mb-1"><i class="bi bi-speedometer2 text-primary me-2"></i>Tableau de bord du laboratoire</h2>
+            <p class="text-muted mb-0 small">Vue synthétique de l'activité et du suivi des analyses médicales</p>
         </div>
-        <div class="d-flex gap-2" sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')">
+        <div class="page-actions" sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')">
             <a th:href="@{/patients/nouveau}" class="btn btn-outline-primary"><i class="bi bi-person-plus me-1"></i>Nouveau patient</a>
             <a th:href="@{/demandes/nouveau}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Nouvelle demande</a>
         </div>
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-md-3">
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="card kpi-card p-3 border-start border-4 border-primary">
                 <div class="text-muted small text-uppercase">Patients enregistrés</div>
-                <div class="fs-2 fw-bold text-primary" th:text="${stats.totalPatients}">0</div>
+                <div class="kpi-value fw-bold text-primary my-1" th:text="${stats.totalPatients}">0</div>
                 <small class="text-muted" th:text="${stats.totalAnalysesCatalogue} + ' analyses au catalogue'">0 analyses</small>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="card kpi-card p-3 border-start border-4 border-warning">
                 <div class="text-muted small text-uppercase">Demandes en cours / reçues</div>
-                <div class="fs-2 fw-bold text-warning" th:text="${stats.demandesRecues + stats.demandesEnCours}">0</div>
+                <div class="kpi-value fw-bold text-warning my-1" th:text="${stats.demandesRecues + stats.demandesEnCours}">0</div>
                 <small class="text-muted" th:text="${stats.resultatsEnAttenteValidation} + ' résultat(s) à valider'">0</small>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="card kpi-card p-3 border-start border-4 border-danger">
                 <div class="text-muted small text-uppercase">Valeurs anormales détectées</div>
-                <div class="fs-2 fw-bold text-danger" th:text="${stats.resultatsAnormaux}">0</div>
+                <div class="kpi-value fw-bold text-danger my-1" th:text="${stats.resultatsAnormaux}">0</div>
                 <small class="text-muted" th:text="${stats.demandesValidees + stats.demandesRemises} + ' demande(s) validées/remises'">0</small>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="card kpi-card p-3 border-start border-4 border-success">
                 <div class="text-muted small text-uppercase">Recettes encaissées</div>
-                <div class="fs-2 fw-bold text-success">
+                <div class="kpi-value fw-bold text-success my-1">
                     <span th:text="${#numbers.formatDecimal(stats.chiffreAffairesEncaisse, 0, 'WHITESPACE', 0, 'COMMA')}">0</span> FCFA
                 </div>
                 <small class="text-muted">
@@ -54,28 +54,24 @@
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
-        <div class="col-md-12">
-            <div class="card sidebar-card p-3">
-                <h6 class="fw-bold mb-3">Répartition des demandes par statut</h6>
-                <div class="d-flex flex-wrap gap-3">
-                    <span class="badge bg-secondary fs-6 px-3 py-2">Reçues : <span th:text="${stats.demandesRecues}">0</span></span>
-                    <span class="badge bg-warning text-dark fs-6 px-3 py-2">En cours : <span th:text="${stats.demandesEnCours}">0</span></span>
-                    <span class="badge bg-info text-dark fs-6 px-3 py-2">Validées : <span th:text="${stats.demandesValidees}">0</span></span>
-                    <span class="badge bg-success fs-6 px-3 py-2">Remises : <span th:text="${stats.demandesRemises}">0</span></span>
-                    <span class="badge bg-dark fs-6 px-3 py-2">Total demandes : <span th:text="${stats.totalDemandes}">0</span></span>
-                </div>
-            </div>
+    <div class="card sidebar-card p-3 mb-4">
+        <h6 class="fw-bold mb-3">Répartition des demandes par statut</h6>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="badge bg-secondary fs-6 px-3 py-2">Reçues : <span th:text="${stats.demandesRecues}">0</span></span>
+            <span class="badge bg-warning text-dark fs-6 px-3 py-2">En cours : <span th:text="${stats.demandesEnCours}">0</span></span>
+            <span class="badge bg-info text-dark fs-6 px-3 py-2">Validées : <span th:text="${stats.demandesValidees}">0</span></span>
+            <span class="badge bg-success fs-6 px-3 py-2">Remises : <span th:text="${stats.demandesRemises}">0</span></span>
+            <span class="badge bg-dark fs-6 px-3 py-2">Total : <span th:text="${stats.totalDemandes}">0</span></span>
         </div>
     </div>
 
     <div class="card sidebar-card">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
             <h5 class="mb-0 fw-bold">Dernières demandes d'analyses</h5>
             <a th:href="@{/demandes}" class="btn btn-sm btn-outline-primary">Voir toutes les demandes</a>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 table-responsive-cards">
                 <thead class="table-light">
                 <tr>
                     <th>Référence</th>
@@ -88,17 +84,17 @@
                 </thead>
                 <tbody>
                 <tr th:if="${#lists.isEmpty(stats.dernieresDemandes)}">
-                    <td colspan="6" class="text-center text-muted py-4">Aucune demande enregistrée pour le moment.</td>
+                    <td colspan="6" class="text-center text-muted py-4 td-empty">Aucune demande enregistrée pour le moment.</td>
                 </tr>
                 <tr th:each="d : ${stats.dernieresDemandes}">
-                    <td class="fw-semibold" th:text="${d.reference}">DEM</td>
-                    <td th:text="${d.patient.nomComplet}">Patient</td>
-                    <td th:text="${#temporals.format(d.dateDemande, 'dd/MM/yyyy HH:mm')}">Date</td>
-                    <td th:text="${d.medecinPrescripteur ?: '-'}">Médecin</td>
-                    <td>
+                    <td data-label="Référence" class="fw-semibold" th:text="${d.reference}">DEM</td>
+                    <td data-label="Patient" th:text="${d.patient.nomComplet}">Patient</td>
+                    <td data-label="Date" th:text="${#temporals.format(d.dateDemande, 'dd/MM/yyyy HH:mm')}">Date</td>
+                    <td data-label="Prescripteur" th:text="${d.medecinPrescripteur ?: '-'}">Médecin</td>
+                    <td data-label="Statut">
                         <span class="badge" th:classappend="'badge-statut-' + ${d.statut.name()}" th:text="${d.statut.libelle}">Statut</span>
                     </td>
-                    <td class="text-end">
+                    <td data-label="Action" class="text-end">
                         <a th:href="@{/demandes/{id}(id=${d.id})}" class="btn btn-sm btn-outline-primary">Détails</a>
                     </td>
                 </tr>

@@ -4,28 +4,30 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container-fluid px-4 py-4">
+<main class="container-fluid lame-main px-2 px-sm-3 px-md-4 py-3 py-md-4">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="page-header">
         <h2 class="fw-bold mb-0"><i class="bi bi-eyedropper text-primary me-2"></i>Catalogue des analyses médicales</h2>
-        <a th:href="@{/analyses/nouveau}" class="btn btn-primary" sec:authorize="hasAnyRole('ADMIN','BIOLOGISTE')">
-            <i class="bi bi-plus-circle me-1"></i>Nouvelle analyse
-        </a>
+        <div class="page-actions" sec:authorize="hasAnyRole('ADMIN','BIOLOGISTE')">
+            <a th:href="@{/analyses/nouveau}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>Nouvelle analyse
+            </a>
+        </div>
     </div>
 
     <form th:action="@{/analyses}" method="get" class="card sidebar-card p-3 mb-3">
         <div class="row g-2 align-items-center">
-            <div class="col-md-5">
+            <div class="col-12 col-md-5">
                 <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Rechercher par code ou libellé...">
             </div>
-            <div class="col-md-3">
+            <div class="col-12 col-sm-6 col-md-3">
                 <select name="categorie" class="form-select">
                     <option value="">Toutes les catégories</option>
                     <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}" th:selected="${cat == categorie}"></option>
                 </select>
             </div>
-            <div class="col-auto">
+            <div class="col-12 col-sm-6 col-md-auto d-grid d-sm-flex gap-2">
                 <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Filtrer</button>
                 <a th:href="@{/analyses}" class="btn btn-outline-secondary">Réinitialiser</a>
             </div>
@@ -34,7 +36,7 @@
 
     <div class="card sidebar-card">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 table-responsive-cards">
                 <thead class="table-light">
                 <tr>
                     <th>
@@ -60,36 +62,38 @@
                 </thead>
                 <tbody>
                 <tr th:if="${analysesPage.empty}">
-                    <td colspan="7" class="text-center text-muted py-4">Aucune analyse trouvée.</td>
+                    <td colspan="7" class="text-center text-muted py-4 td-empty">Aucune analyse trouvée.</td>
                 </tr>
                 <tr th:each="a : ${analysesPage.content}">
-                    <td class="fw-semibold" th:text="${a.code}">CODE</td>
-                    <td th:text="${a.libelle}">Libellé</td>
-                    <td><span class="badge bg-light text-dark border" th:text="${a.categorie}">Cat</span></td>
-                    <td th:text="${#numbers.formatDecimal(a.tarif, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'">0 FCFA</td>
-                    <td th:text="${a.delaiHeures} + ' h'">24 h</td>
-                    <td>
+                    <td data-label="Code" class="fw-semibold" th:text="${a.code}">CODE</td>
+                    <td data-label="Libellé" th:text="${a.libelle}">Libellé</td>
+                    <td data-label="Catégorie"><span class="badge bg-light text-dark border" th:text="${a.categorie}">Cat</span></td>
+                    <td data-label="Tarif" th:text="${#numbers.formatDecimal(a.tarif, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'">0 FCFA</td>
+                    <td data-label="Délai" th:text="${a.delaiHeures} + ' h'">24 h</td>
+                    <td data-label="État">
                         <span th:if="${a.actif}" class="badge bg-success">Active</span>
                         <span th:unless="${a.actif}" class="badge bg-secondary">Inactive</span>
                     </td>
-                    <td class="text-end">
-                        <a th:href="@{/analyses/{id}(id=${a.id})}" class="btn btn-sm btn-outline-primary">Références</a>
-                        <a th:href="@{/analyses/{id}/modifier(id=${a.id})}" class="btn btn-sm btn-outline-secondary"
-                           sec:authorize="hasAnyRole('ADMIN','BIOLOGISTE')">Modifier</a>
-                        <button type="button" class="btn btn-sm btn-outline-danger"
-                                sec:authorize="hasAnyRole('ADMIN','BIOLOGISTE')"
-                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                th:attr="data-delete-url=@{/analyses/{id}/supprimer(id=${a.id})},data-delete-label=${a.libelle}">
-                            Supprimer
-                        </button>
+                    <td data-label="Actions" class="text-end">
+                        <div class="action-btn-group">
+                            <a th:href="@{/analyses/{id}(id=${a.id})}" class="btn btn-sm btn-outline-primary">Références</a>
+                            <a th:href="@{/analyses/{id}/modifier(id=${a.id})}" class="btn btn-sm btn-outline-secondary"
+                               sec:authorize="hasAnyRole('ADMIN','BIOLOGISTE')">Modifier</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    sec:authorize="hasAnyRole('ADMIN','BIOLOGISTE')"
+                                    data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                    th:attr="data-delete-url=@{/analyses/{id}/supprimer(id=${a.id})},data-delete-label=${a.libelle}">
+                                Supprimer
+                            </button>
+                        </div>
                     </td>
                 </tr>
                 </tbody>
             </table>
         </div>
-        <div class="card-footer bg-white d-flex justify-content-between align-items-center" th:if="${analysesPage.totalPages > 1}">
+        <div class="card-footer bg-white d-flex flex-column flex-sm-row gap-2 justify-content-between align-items-center" th:if="${analysesPage.totalPages > 1}">
             <span class="small text-muted" th:text="'Page ' + (${analysesPage.number} + 1) + ' sur ' + ${analysesPage.totalPages}"></span>
-            <ul class="pagination pagination-sm mb-0">
+            <ul class="pagination pagination-sm flex-wrap justify-content-center mb-0">
                 <li class="page-item" th:classappend="${analysesPage.first} ? 'disabled'">
                     <a class="page-link" th:href="@{/analyses(q=${q}, categorie=${categorie}, sort=${sort}, dir=${dir}, page=${analysesPage.number - 1})}">Précédent</a>
                 </li>

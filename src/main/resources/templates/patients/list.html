@@ -4,24 +4,26 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container-fluid px-4 py-4">
+<main class="container-fluid lame-main px-2 px-sm-3 px-md-4 py-3 py-md-4">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="page-header">
         <h2 class="fw-bold mb-0"><i class="bi bi-people text-primary me-2"></i>Patients</h2>
-        <a th:href="@{/patients/nouveau}" class="btn btn-primary" sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')">
-            <i class="bi bi-person-plus me-1"></i>Nouveau patient
-        </a>
+        <div class="page-actions" sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')">
+            <a th:href="@{/patients/nouveau}" class="btn btn-primary">
+                <i class="bi bi-person-plus me-1"></i>Nouveau patient
+            </a>
+        </div>
     </div>
 
     <form th:action="@{/patients}" method="get" class="card sidebar-card p-3 mb-3">
         <div class="row g-2 align-items-center">
-            <div class="col-md-6">
+            <div class="col-12 col-md-7 col-lg-6">
                 <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Rechercher par code, nom, prénom ou téléphone...">
             </div>
             <input type="hidden" name="sort" th:value="${sort}">
             <input type="hidden" name="dir" th:value="${dir}">
-            <div class="col-auto">
+            <div class="col-12 col-md-auto d-grid d-sm-flex gap-2">
                 <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Rechercher</button>
                 <a th:href="@{/patients}" class="btn btn-outline-secondary">Réinitialiser</a>
             </div>
@@ -30,7 +32,7 @@
 
     <div class="card sidebar-card">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 table-responsive-cards">
                 <thead class="table-light">
                 <tr>
                     <th>
@@ -55,32 +57,34 @@
                 </thead>
                 <tbody>
                 <tr th:if="${patientsPage.empty}">
-                    <td colspan="6" class="text-center text-muted py-4">Aucun patient trouvé.</td>
+                    <td colspan="6" class="text-center text-muted py-4 td-empty">Aucun patient trouvé.</td>
                 </tr>
                 <tr th:each="p : ${patientsPage.content}">
-                    <td class="fw-semibold" th:text="${p.codePatient}">PAT</td>
-                    <td th:text="${p.nomComplet}">NOM Prénom</td>
-                    <td><span th:text="${p.sexe.libelle}">Sexe</span> — <span th:text="${p.age} + ' ans'">0 ans</span></td>
-                    <td th:text="${p.telephone}">Tél</td>
-                    <td th:text="${#temporals.format(p.dateCreation, 'dd/MM/yyyy')}">Date</td>
-                    <td class="text-end">
-                        <a th:href="@{/patients/{id}(id=${p.id})}" class="btn btn-sm btn-outline-primary">Dossier</a>
-                        <a th:href="@{/patients/{id}/modifier(id=${p.id})}" class="btn btn-sm btn-outline-secondary"
-                           sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')">Modifier</a>
-                        <button type="button" class="btn btn-sm btn-outline-danger"
-                                sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')"
-                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                th:attr="data-delete-url=@{/patients/{id}/supprimer(id=${p.id})},data-delete-label=${p.nomComplet}">
-                            Supprimer
-                        </button>
+                    <td data-label="Code" class="fw-semibold" th:text="${p.codePatient}">PAT</td>
+                    <td data-label="Patient" th:text="${p.nomComplet}">NOM Prénom</td>
+                    <td data-label="Sexe / Âge"><span th:text="${p.sexe.libelle}">Sexe</span> — <span th:text="${p.age} + ' ans'">0 ans</span></td>
+                    <td data-label="Téléphone" th:text="${p.telephone}">Tél</td>
+                    <td data-label="Inscrit le" th:text="${#temporals.format(p.dateCreation, 'dd/MM/yyyy')}">Date</td>
+                    <td data-label="Actions" class="text-end">
+                        <div class="action-btn-group">
+                            <a th:href="@{/patients/{id}(id=${p.id})}" class="btn btn-sm btn-outline-primary">Dossier</a>
+                            <a th:href="@{/patients/{id}/modifier(id=${p.id})}" class="btn btn-sm btn-outline-secondary"
+                               sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')">Modifier</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    sec:authorize="hasAnyRole('ADMIN','ACCUEIL','BIOLOGISTE')"
+                                    data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                    th:attr="data-delete-url=@{/patients/{id}/supprimer(id=${p.id})},data-delete-label=${p.nomComplet}">
+                                Supprimer
+                            </button>
+                        </div>
                     </td>
                 </tr>
                 </tbody>
             </table>
         </div>
-        <div class="card-footer bg-white d-flex justify-content-between align-items-center" th:if="${patientsPage.totalPages > 1}">
+        <div class="card-footer bg-white d-flex flex-column flex-sm-row gap-2 justify-content-between align-items-center" th:if="${patientsPage.totalPages > 1}">
             <span class="small text-muted" th:text="'Page ' + (${patientsPage.number} + 1) + ' sur ' + ${patientsPage.totalPages} + ' (' + ${patientsPage.totalElements} + ' patients)'"></span>
-            <ul class="pagination pagination-sm mb-0">
+            <ul class="pagination pagination-sm flex-wrap justify-content-center mb-0">
                 <li class="page-item" th:classappend="${patientsPage.first} ? 'disabled'">
                     <a class="page-link" th:href="@{/patients(q=${q}, sort=${sort}, dir=${dir}, page=${patientsPage.number - 1})}">Précédent</a>
                 </li>

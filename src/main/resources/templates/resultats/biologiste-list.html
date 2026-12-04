@@ -1,20 +1,22 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Validation biologique')}"> </head>
+<head th:replace="~{fragments/layout :: head('Validation biologique')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container-fluid px-4 py-4">
+<main class="container-fluid lame-main px-2 px-sm-3 px-md-4 py-3 py-md-4">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <div class="mb-3">
-        <h2 class="fw-bold mb-0"><i class="bi bi-check2-circle text-info me-2"></i>Espace Biologiste — Validation des résultats (F4)</h2>
-        <p class="text-muted mb-0">Demandes en cours d'analyse ou validées prêtes à être remises</p>
+    <div class="page-header">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-check2-circle text-info me-2"></i>Espace Biologiste — Validation des résultats (F4)</h2>
+            <p class="text-muted mb-0 small">Demandes en cours d'analyse ou validées prêtes à être remises</p>
+        </div>
     </div>
 
     <div class="card sidebar-card">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 table-responsive-cards">
                 <thead class="table-light">
                 <tr>
                     <th>Référence</th>
@@ -28,19 +30,19 @@
                 </thead>
                 <tbody>
                 <tr th:if="${#lists.isEmpty(demandes)}">
-                    <td colspan="7" class="text-center text-muted py-4">Aucune demande en attente de validation.</td>
+                    <td colspan="7" class="text-center text-muted py-4 td-empty">Aucune demande en attente de validation.</td>
                 </tr>
                 <tr th:each="d : ${demandes}">
-                    <td class="fw-semibold" th:text="${d.reference}"></td>
-                    <td th:text="${d.patient.nomComplet}"></td>
-                    <td th:text="${#temporals.format(d.dateDemande, 'dd/MM/yyyy HH:mm')}"></td>
-                    <td th:text="${d.nombreResultatsValides} + ' / ' + ${#lists.size(d.resultats)}"></td>
-                    <td>
+                    <td data-label="Référence" class="fw-semibold" th:text="${d.reference}"></td>
+                    <td data-label="Patient" th:text="${d.patient.nomComplet}"></td>
+                    <td data-label="Date" th:text="${#temporals.format(d.dateDemande, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td data-label="Validés" th:text="${d.nombreResultatsValides} + ' / ' + ${#lists.size(d.resultats)}"></td>
+                    <td data-label="Anormaux">
                         <span th:if="${d.nombreResultatsAnormaux > 0}" class="badge bg-danger" th:text="${d.nombreResultatsAnormaux} + ' alerte(s)'"></span>
                         <span th:if="${d.nombreResultatsAnormaux == 0}" class="badge bg-success">0</span>
                     </td>
-                    <td><span class="badge" th:classappend="'badge-statut-' + ${d.statut.name()}" th:text="${d.statut.libelle}"></span></td>
-                    <td class="text-end">
+                    <td data-label="Statut"><span class="badge" th:classappend="'badge-statut-' + ${d.statut.name()}" th:text="${d.statut.libelle}"></span></td>
+                    <td data-label="Action" class="text-end">
                         <a th:href="@{/resultats/biologiste/demande/{id}(id=${d.id})}" class="btn btn-sm btn-info text-white">
                             <i class="bi bi-check2-all me-1"></i>Contrôler &amp; Valider
                         </a>

@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Encaissement facture')}"> </head>
+<head th:replace="~{fragments/layout :: head('Encaissement facture')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container py-4">
+<main class="container px-2 px-sm-3 py-3 py-md-4">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
     <div class="card sidebar-card mx-auto" style="max-width: 600px;">
         <div class="card-header bg-white py-3">
             <h4 class="mb-0 fw-bold">Encaisser la facture <span th:text="${facture.numero}"></span></h4>
         </div>
-        <div class="card-body p-4">
-            <p class="mb-3">
+        <div class="card-body p-3 p-md-4">
+            <p class="mb-3 small">
                 Patient : <strong th:text="${facture.demandeAnalyse.patient.nomComplet}"></strong><br>
                 Reste à payer : <strong class="text-danger" th:text="${#numbers.formatDecimal(facture.resteAPayer, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></strong>
             </p>
@@ -34,7 +34,7 @@
                     <label class="form-label fw-semibold">Observations</label>
                     <input type="text" th:field="*{observations}" class="form-control" placeholder="Référence transaction Airtel/Moov Money...">
                 </div>
-                <div class="d-flex gap-2">
+                <div class="d-grid d-sm-flex gap-2">
                     <button type="submit" class="btn btn-success"><i class="bi bi-check2-circle me-1"></i>Valider l'encaissement</button>
                     <a th:href="@{/factures/{id}(id=${facture.id})}" class="btn btn-outline-secondary">Annuler</a>
                 </div>

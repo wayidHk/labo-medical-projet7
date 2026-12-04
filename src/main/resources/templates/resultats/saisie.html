@@ -1,21 +1,23 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Saisie des résultats')}"> </head>
+<head th:replace="~{fragments/layout :: head('Saisie des résultats')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container-fluid px-4 py-4">
+<main class="container-fluid lame-main px-2 px-sm-3 px-md-4 py-3 py-md-4">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="page-header">
         <div>
-            <h2 class="fw-bold mb-0">Saisie technique — <span th:text="${demande.reference}"></span></h2>
-            <p class="text-muted mb-0">
+            <h2 class="fw-bold mb-1">Saisie technique — <span th:text="${demande.reference}"></span></h2>
+            <p class="text-muted mb-0 small">
                 Patient : <strong th:text="${demande.patient.nomComplet}"></strong>
                 (<span th:text="${demande.patient.sexe.libelle}"></span>, <span th:text="${demande.patient.age}"></span> ans)
             </p>
         </div>
-        <a th:href="@{/resultats/technicien}" class="btn btn-outline-secondary">Retour à la liste</a>
+        <div class="page-actions">
+            <a th:href="@{/resultats/technicien}" class="btn btn-outline-secondary">Retour à la liste</a>
+        </div>
     </div>
 
     <div class="alert alert-info small">
@@ -26,20 +28,20 @@
 
     <form th:action="@{/resultats/technicien/demande/{id}(id=${demande.id})}" th:object="${batchForm}" method="post" class="card sidebar-card">
         <div class="table-responsive">
-            <table class="table align-middle mb-0">
+            <table class="table align-middle mb-0 table-responsive-cards">
                 <thead class="table-light">
                 <tr>
                     <th>Analyse</th>
                     <th>Plage de référence</th>
-                    <th style="width: 170px;">Valeur numérique</th>
-                    <th style="width: 220px;">Valeur texte / Observation</th>
+                    <th>Valeur numérique</th>
+                    <th>Valeur texte / Obs.</th>
                     <th>Commentaire technique</th>
                     <th>État</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="item, stat : *{resultats}" th:classappend="${item.anormal} ? 'table-anormal'">
-                    <td>
+                    <td data-label="Analyse">
                         <input type="hidden" th:field="*{resultats[__${stat.index}__].resultatId}">
                         <input type="hidden" th:field="*{resultats[__${stat.index}__].analyseCode}">
                         <input type="hidden" th:field="*{resultats[__${stat.index}__].analyseLibelle}">
@@ -48,30 +50,32 @@
                         <input type="hidden" th:field="*{resultats[__${stat.index}__].borneMax}">
                         <input type="hidden" th:field="*{resultats[__${stat.index}__].valide}">
                         <input type="hidden" th:field="*{resultats[__${stat.index}__].anormal}">
-                        <strong th:text="${item.analyseCode}"></strong>
-                        <div class="small" th:text="${item.analyseLibelle}"></div>
+                        <div>
+                            <strong th:text="${item.analyseCode}"></strong>
+                            <div class="small" th:text="${item.analyseLibelle}"></div>
+                        </div>
                     </td>
-                    <td class="small">
+                    <td data-label="Référence" class="small">
                         <span th:if="${item.borneMin != null and item.borneMax != null}"
                               th:text="${item.borneMin} + ' à ' + ${item.borneMax} + ' ' + (${item.unite ?: ''})"></span>
                         <span th:if="${item.borneMin == null}" class="text-muted">-</span>
                     </td>
-                    <td>
+                    <td data-label="Valeur numérique" class="td-stack">
                         <div class="input-group input-group-sm">
                             <input type="number" step="0.001" th:field="*{resultats[__${stat.index}__].valeurNumerique}"
                                    class="form-control" th:readonly="${item.valide}">
                             <span class="input-group-text" th:if="${item.unite != null}" th:text="${item.unite}"></span>
                         </div>
                     </td>
-                    <td>
+                    <td data-label="Valeur texte" class="td-stack">
                         <input type="text" th:field="*{resultats[__${stat.index}__].valeurTexte}"
                                class="form-control form-control-sm" placeholder="Optionnel si numérique" th:readonly="${item.valide}">
                     </td>
-                    <td>
+                    <td data-label="Commentaire" class="td-stack">
                         <input type="text" th:field="*{resultats[__${stat.index}__].commentaireTechnique}"
                                class="form-control form-control-sm" th:readonly="${item.valide}">
                     </td>
-                    <td>
+                    <td data-label="État">
                         <span th:if="${item.valide}" class="badge bg-primary"><i class="bi bi-lock-fill me-1"></i>Validé (R1)</span>
                         <span th:if="${!item.valide and item.anormal}" class="badge bg-danger">Anormal (R2)</span>
                         <span th:if="${!item.valide and !item.anormal}" class="badge bg-secondary">Modifiable</span>
@@ -80,7 +84,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="card-footer bg-white d-flex justify-content-end gap-2">
+        <div class="card-footer bg-white d-grid d-sm-flex justify-content-sm-end gap-2">
             <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Enregistrer les résultats saisis</button>
         </div>
     </form>

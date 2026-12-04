@@ -4,10 +4,10 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container py-4">
-    <div class="d-flex justify-content-between mb-3 no-print">
+<main class="container px-2 px-sm-3 py-3 py-md-4">
+    <div class="page-header no-print">
         <a th:href="@{/factures/{id}(id=${facture.id})}" class="btn btn-outline-secondary">Retour à la facture</a>
-        <div class="d-flex gap-2">
+        <div class="page-actions">
             <button type="button" onclick="window.print()" class="btn btn-primary"><i class="bi bi-printer me-1"></i>Imprimer</button>
             <a th:href="@{/factures/{id}/pdf(id=${facture.id})}" class="btn btn-danger"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</a>
         </div>
@@ -18,44 +18,46 @@
             <h4 class="fw-bold text-primary mb-1">LABORATOIRE D'ANALYSES MÉDICALES DE L'ESTUAIRE (LAME)</h4>
             <div class="small text-muted">Libreville, Gabon — Reçu de facturation N° <strong th:text="${facture.numero}"></strong></div>
         </div>
-        <div class="row mb-3 small">
-            <div class="col-6">
+        <div class="row g-2 mb-3 small">
+            <div class="col-12 col-sm-6">
                 <div><strong>Patient :</strong> <span th:text="${facture.demandeAnalyse.patient.nomComplet}"></span></div>
                 <div><strong>Demande :</strong> <span th:text="${facture.demandeAnalyse.reference}"></span></div>
             </div>
-            <div class="col-6 text-end">
+            <div class="col-12 col-sm-6 text-sm-end">
                 <div><strong>Date :</strong> <span th:text="${#temporals.format(facture.dateEmission, 'dd/MM/yyyy HH:mm')}"></span></div>
                 <div><strong>Statut :</strong> <span th:text="${facture.statutPaiement.libelle}"></span></div>
             </div>
         </div>
-        <table class="table table-bordered">
-            <thead class="table-light">
-            <tr>
-                <th>Analyse</th>
-                <th class="text-end">Tarif</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="r : ${facture.demandeAnalyse.resultats}">
-                <td th:text="${r.analyse.libelle}"></td>
-                <td class="text-end" th:text="${#numbers.formatDecimal(r.analyse.tarif, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></td>
-            </tr>
-            </tbody>
-            <tfoot>
-            <tr>
-                <th>Total facturé</th>
-                <th class="text-end" th:text="${#numbers.formatDecimal(facture.montantTotal, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></th>
-            </tr>
-            <tr>
-                <th>Montant payé</th>
-                <th class="text-end text-success" th:text="${#numbers.formatDecimal(facture.montantPaye, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></th>
-            </tr>
-            <tr>
-                <th>Reste à payer</th>
-                <th class="text-end text-danger" th:text="${#numbers.formatDecimal(facture.resteAPayer, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></th>
-            </tr>
-            </tfoot>
-        </table>
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead class="table-light">
+                <tr>
+                    <th>Analyse</th>
+                    <th class="text-end">Tarif</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${facture.demandeAnalyse.resultats}">
+                    <td th:text="${r.analyse.libelle}"></td>
+                    <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(r.analyse.tarif, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr>
+                    <th>Total facturé</th>
+                    <th class="text-end text-nowrap" th:text="${#numbers.formatDecimal(facture.montantTotal, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></th>
+                </tr>
+                <tr>
+                    <th>Montant payé</th>
+                    <th class="text-end text-nowrap text-success" th:text="${#numbers.formatDecimal(facture.montantPaye, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></th>
+                </tr>
+                <tr>
+                    <th>Reste à payer</th>
+                    <th class="text-end text-nowrap text-danger" th:text="${#numbers.formatDecimal(facture.resteAPayer, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></th>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
     </div>
 </main>
 

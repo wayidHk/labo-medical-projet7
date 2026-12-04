@@ -4,27 +4,31 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container-fluid px-4 py-4">
+<main class="container-fluid lame-main px-2 px-sm-3 px-md-4 py-3 py-md-4">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="page-header">
         <div>
-            <h2 class="fw-bold mb-0" th:text="${analyse.libelle}">Analyse</h2>
-            <span class="badge bg-primary" th:text="${analyse.code}">CODE</span>
-            <span class="badge bg-light text-dark border" th:text="${analyse.categorie}">Cat</span>
-            <span class="ms-2 fw-semibold" th:text="${#numbers.formatDecimal(analyse.tarif, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></span>
+            <h2 class="fw-bold mb-1" th:text="${analyse.libelle}">Analyse</h2>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge bg-primary" th:text="${analyse.code}">CODE</span>
+                <span class="badge bg-light text-dark border" th:text="${analyse.categorie}">Cat</span>
+                <span class="fw-semibold" th:text="${#numbers.formatDecimal(analyse.tarif, 0, 'WHITESPACE', 0, 'COMMA')} + ' FCFA'"></span>
+            </div>
         </div>
-        <a th:href="@{/analyses}" class="btn btn-outline-dark">Retour au catalogue</a>
+        <div class="page-actions">
+            <a th:href="@{/analyses}" class="btn btn-outline-dark">Retour au catalogue</a>
+        </div>
     </div>
 
-    <div class="row g-4">
-        <div class="col-lg-7">
+    <div class="row g-3 g-md-4">
+        <div class="col-12 col-lg-7">
             <div class="card sidebar-card">
                 <div class="card-header bg-white py-3">
                     <h5 class="mb-0 fw-bold">Plages de valeurs de référence (F2)</h5>
                 </div>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 table-responsive-cards">
                         <thead class="table-light">
                         <tr>
                             <th>Paramètre</th>
@@ -37,15 +41,15 @@
                         </thead>
                         <tbody>
                         <tr th:if="${#lists.isEmpty(analyse.valeursReference)}">
-                            <td colspan="6" class="text-center text-muted py-4">Aucune valeur de référence définie.</td>
+                            <td colspan="6" class="text-center text-muted py-4 td-empty">Aucune valeur de référence définie.</td>
                         </tr>
                         <tr th:each="vr : ${analyse.valeursReference}">
-                            <td class="fw-semibold" th:text="${vr.parametre}"></td>
-                            <td th:text="${vr.sexeApplicable}"></td>
-                            <td th:text="${vr.ageMin} + ' - ' + ${vr.ageMax} + ' ans'"></td>
-                            <td th:text="${vr.borneMin} + ' à ' + ${vr.borneMax}"></td>
-                            <td th:text="${vr.unite}"></td>
-                            <td class="text-end" sec:authorize="hasAnyRole('ADMIN','BIOLOGISTE')">
+                            <td data-label="Paramètre" class="fw-semibold" th:text="${vr.parametre}"></td>
+                            <td data-label="Sexe" th:text="${vr.sexeApplicable}"></td>
+                            <td data-label="Âge" th:text="${vr.ageMin} + ' - ' + ${vr.ageMax} + ' ans'"></td>
+                            <td data-label="Plage" th:text="${vr.borneMin} + ' à ' + ${vr.borneMax}"></td>
+                            <td data-label="Unité" th:text="${vr.unite}"></td>
+                            <td data-label="Action" class="text-end" sec:authorize="hasAnyRole('ADMIN','BIOLOGISTE')">
                                 <button type="button" class="btn btn-sm btn-outline-danger"
                                         data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
                                         th:attr="data-delete-url=@{/analyses/{aId}/valeurs/{vrId}/supprimer(aId=${analyse.id},vrId=${vr.id})},data-delete-label=${vr.parametre} + ' (' + ${vr.sexeApplicable} + ')'">
@@ -59,22 +63,22 @@
             </div>
         </div>
 
-        <div class="col-lg-5" sec:authorize="hasAnyRole('ADMIN','BIOLOGISTE')">
+        <div class="col-12 col-lg-5" sec:authorize="hasAnyRole('ADMIN','BIOLOGISTE')">
             <div class="card sidebar-card p-3">
                 <h5 class="fw-bold border-bottom pb-2">Ajouter une valeur de référence</h5>
                 <form th:action="@{/analyses/{id}/valeurs(id=${analyse.id})}" th:object="${valeurRefForm}" method="post" novalidate>
                     <div class="row g-2">
-                        <div class="col-md-7">
+                        <div class="col-12 col-sm-7">
                             <label class="form-label small fw-semibold">Paramètre *</label>
                             <input type="text" th:field="*{parametre}" class="form-control form-control-sm" th:errorclass="is-invalid">
                             <div class="invalid-feedback" th:errors="*{parametre}"></div>
                         </div>
-                        <div class="col-md-5">
+                        <div class="col-12 col-sm-5">
                             <label class="form-label small fw-semibold">Unité *</label>
                             <input type="text" th:field="*{unite}" class="form-control form-control-sm" placeholder="g/L, mg/L..." th:errorclass="is-invalid">
                             <div class="invalid-feedback" th:errors="*{unite}"></div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-12 col-sm-4">
                             <label class="form-label small fw-semibold">Sexe *</label>
                             <select th:field="*{sexeApplicable}" class="form-select form-select-sm">
                                 <option value="TOUS">TOUS</option>
@@ -82,22 +86,22 @@
                                 <option value="F">F (Femme)</option>
                             </select>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-6 col-sm-4">
                             <label class="form-label small fw-semibold">Âge min *</label>
                             <input type="number" th:field="*{ageMin}" class="form-control form-control-sm" th:errorclass="is-invalid">
                             <div class="invalid-feedback" th:errors="*{ageMin}"></div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-6 col-sm-4">
                             <label class="form-label small fw-semibold">Âge max *</label>
                             <input type="number" th:field="*{ageMax}" class="form-control form-control-sm" th:errorclass="is-invalid">
                             <div class="invalid-feedback" th:errors="*{ageMax}"></div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-6">
                             <label class="form-label small fw-semibold">Borne min *</label>
                             <input type="number" step="0.001" th:field="*{borneMin}" class="form-control form-control-sm" th:errorclass="is-invalid">
                             <div class="invalid-feedback" th:errors="*{borneMin}"></div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-6">
                             <label class="form-label small fw-semibold">Borne max *</label>
                             <input type="number" step="0.001" th:field="*{borneMax}" class="form-control form-control-sm" th:errorclass="is-invalid">
                             <div class="invalid-feedback" th:errors="*{borneMax}"></div>

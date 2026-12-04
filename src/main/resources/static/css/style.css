@@ -2,6 +2,13 @@
     --lame-primary: #0d47a1;
     --lame-secondary: #00796b;
     --lame-bg: #f4f7fb;
+    --lame-border: #e2e8f0;
+}
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 body {
@@ -10,16 +17,62 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    font-size: 0.95rem;
+}
+
+.lame-main {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+h2 {
+    font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+}
+
+h3 {
+    font-size: clamp(1.15rem, 2vw, 1.5rem);
+}
+
+h4 {
+    font-size: clamp(1.05rem, 1.8vw, 1.3rem);
 }
 
 .navbar-lame {
     background: linear-gradient(135deg, #0d47a1 0%, #00695c 100%);
 }
 
+.navbar-lame .nav-link {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.4rem;
+    white-space: nowrap;
+}
+
+.navbar-lame .nav-link.active,
+.navbar-lame .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+}
+
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
 .sidebar-card {
     border: none;
     border-radius: 0.75rem;
     box-shadow: 0 2px 10px rgba(13, 71, 161, 0.08);
+    overflow: hidden;
 }
 
 .kpi-card {
@@ -27,10 +80,17 @@ body {
     border-radius: 0.75rem;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
     transition: transform 0.15s ease;
+    height: 100%;
 }
 
 .kpi-card:hover {
     transform: translateY(-2px);
+}
+
+.kpi-value {
+    font-size: clamp(1.45rem, 2.6vw, 2rem);
+    line-height: 1.2;
+    word-break: break-word;
 }
 
 .table-anormal {
@@ -54,11 +114,162 @@ body {
     background-color: #2e7d32;
 }
 
+.action-btn-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.35rem;
+}
+
 .print-sheet {
     background: #fff;
     padding: 2rem;
     border-radius: 0.5rem;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Tablettes & mobiles : adaptation des conteneurs et cibles tactiles */
+@media (max-width: 1199.98px) {
+    .navbar-lame .navbar-collapse {
+        padding-top: 0.75rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .navbar-user-box {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        justify-content: space-between;
+        width: 100%;
+    }
+}
+
+/* Mobiles (< 768px) : transformation des tableaux de données en cartes empilées lisibles */
+@media (max-width: 767.98px) {
+    body {
+        font-size: 0.92rem;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .page-actions {
+        width: 100%;
+    }
+
+    .page-actions > a,
+    .page-actions > button,
+    .page-actions > form {
+        flex: 1 1 auto;
+    }
+
+    .page-actions > form > button {
+        width: 100%;
+    }
+
+    .print-sheet {
+        padding: 1rem;
+    }
+
+    .btn,
+    .form-control,
+    .form-select {
+        min-height: 40px;
+    }
+
+    .btn-sm,
+    .form-control-sm,
+    .form-select-sm {
+        min-height: 36px;
+    }
+
+    .table-responsive-cards thead {
+        display: none;
+    }
+
+    .table-responsive-cards,
+    .table-responsive-cards tbody,
+    .table-responsive-cards tr,
+    .table-responsive-cards td {
+        display: block;
+        width: 100%;
+    }
+
+    .table-responsive-cards tbody {
+        padding: 0.5rem;
+        background-color: #f8fafc;
+    }
+
+    .table-responsive-cards tbody tr {
+        background: #ffffff;
+        border: 1px solid var(--lame-border);
+        border-radius: 0.65rem;
+        margin-bottom: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    .table-responsive-cards tbody tr.table-anormal {
+        border-left: 4px solid #dc3545;
+    }
+
+    .table-responsive-cards tbody tr:last-child {
+        margin-bottom: 0;
+    }
+
+    .table-responsive-cards td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 0;
+        border: none;
+        border-bottom: 1px solid #f1f5f9;
+        text-align: right !important;
+    }
+
+    .table-responsive-cards td:last-child {
+        border-bottom: none;
+    }
+
+    .table-responsive-cards td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: #64748b;
+        text-align: left;
+        flex: 0 0 40%;
+    }
+
+    .table-responsive-cards td.td-empty {
+        display: block;
+        text-align: center !important;
+        padding: 1.5rem 0.5rem;
+    }
+
+    .table-responsive-cards td.td-empty::before {
+        content: none;
+    }
+
+    .table-responsive-cards td.td-stack {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: left !important;
+        gap: 0.35rem;
+    }
+
+    .table-responsive-cards td.td-stack::before {
+        flex: none;
+    }
+
+    .table-responsive-cards .action-btn-group {
+        justify-content: flex-end;
+        width: 100%;
+    }
 }
 
 @media print {
