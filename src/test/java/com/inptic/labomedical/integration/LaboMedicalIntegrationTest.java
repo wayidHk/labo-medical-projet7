@@ -2,11 +2,15 @@ package com.inptic.labomedical.integration;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -166,6 +170,35 @@ class LaboMedicalIntegrationTest {
     void apiRest_patientNePeutPasConsulterDemandeAutrePatient() throws Exception {
         mockMvc.perform(get("/api/v1/demandes/DEM-TEST-OTHER/resultats")
                         .with(httpBasic("pat_test_1", "TestPass123!")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void postLoginEtLogout_avecCsrfExpire_redirigeVersLoginSansErreur405() throws Exception {
+        mockMvc.perform(post("/login")
+                        .param("username", "pat_test_1")
+                        .param("password", "TestPass123!")
+                        .param("_csrf", "jeton-invalide"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?expired=true"));
+
+        mockMvc.perform(post("/logout")
+                        .param("_csrf", "jeton-invalide"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?expired=true"));
+    }
+
+    @Test
+    void postSurRouteInterdite_retourne403EtJamais405() throws Exception {
+        mockMvc.perform(post("/patients")
+                        .with(user("pat_test_1").roles("PATIENT"))
+                        .with(csrf()))
+                .andExpect(status().isForbidden())
+                .andExpect(forwardedUrl("/erreur/403"));
+
+        mockMvc.perform(post("/erreur/403")
+                        .with(user("pat_test_1").roles("PATIENT"))
+                        .with(csrf()))
                 .andExpect(status().isForbidden());
     }
 }

@@ -1,8 +1,11 @@
 package com.inptic.labomedical.controller;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 @Controller
 public class AuthController {
@@ -20,5 +23,11 @@ public class AuthController {
     @GetMapping("/login")
     public String login() {
         return "auth/login";
+    }
+
+    @RequestMapping("/erreur/403")
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public String erreur403() {
+        return "error/403";
     }
 }
