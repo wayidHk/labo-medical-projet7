@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Erreur')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container px-3 py-4 py-sm-5 text-center">
+    <div class="card shadow-sm border-0 p-4 p-sm-5 mx-auto" style="max-width: 600px;">
+        <i class="bi bi-exclamation-triangle-fill text-warning display-1"></i>
+        <h2 class="fw-bold mt-3" th:text="${titre ?: (status != null ? 'Erreur ' + status : 'Erreur')}">Erreur</h2>
+        <p class="text-muted" th:text="${message ?: 'Une erreur est survenue lors du traitement de votre requête.'}">Message</p>
+        <div class="mt-3 d-flex justify-content-center gap-2 flex-wrap">
+            <a th:href="@{/}" class="btn btn-primary">Retour à l'accueil</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-outline-secondary">Page de connexion</a>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
