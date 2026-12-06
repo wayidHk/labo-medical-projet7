@@ -5,7 +5,7 @@
 
 <div class="container">
     <div class="row justify-content-center">
-        <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+        <div class="col-12 col-sm-10" th:classappend="${demoQuickLogin} ? 'col-md-8 col-lg-6 col-xl-5' : 'col-md-7 col-lg-5 col-xl-4'">
             <div class="card shadow border-0 rounded-4 overflow-hidden">
                 <div class="card-header navbar-lame text-white text-center py-4 px-3">
                     <i class="bi bi-heart-pulse-fill fs-1"></i>
@@ -38,6 +38,32 @@
                             <i class="bi bi-box-arrow-in-right me-1"></i>Se connecter
                         </button>
                     </form>
+
+                    <div th:if="${demoQuickLogin}" class="mt-4 pt-3 border-top">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-1 mb-2">
+                            <span class="small fw-semibold text-uppercase text-muted">
+                                <i class="bi bi-lightning-charge-fill text-warning me-1"></i>Accès rapide (Comptes démo)
+                            </span>
+                            <span class="badge bg-light text-secondary border">1 clic</span>
+                        </div>
+                        <form th:action="@{/login/demo}" method="post">
+                            <div class="row row-cols-1 row-cols-sm-2 g-2">
+                                <div class="col" th:each="profil : ${demoProfiles}">
+                                    <button type="submit" name="username" th:value="${profil.username}"
+                                            class="btn demo-quick-btn w-100 text-start">
+                                        <span class="demo-quick-icon" th:classappend="${profil.badgeClass}">
+                                            <i class="bi" th:classappend="${profil.icon}"></i>
+                                        </span>
+                                        <span class="flex-grow-1 min-w-0">
+                                            <span class="d-block fw-semibold small text-dark text-truncate" th:text="${profil.roleLabel}">Profil</span>
+                                            <span class="d-block text-muted demo-quick-sub text-truncate" th:text="${profil.subtitle}">Description</span>
+                                        </span>
+                                        <i class="bi bi-chevron-right text-muted small demo-quick-arrow"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>

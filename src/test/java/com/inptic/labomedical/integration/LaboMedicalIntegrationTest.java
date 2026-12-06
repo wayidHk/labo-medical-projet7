@@ -201,4 +201,22 @@ class LaboMedicalIntegrationTest {
                         .with(csrf()))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void accesRapideDemo_estDesactiveHorsProfilDemo() throws Exception {
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("/login/demo"))));
+
+        mockMvc.perform(post("/login/demo")
+                        .param("username", "admin")
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/login/demo")
+                        .param("username", "admin")
+                        .param("_csrf", "jeton-invalide"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?expired=true"));
+    }
 }

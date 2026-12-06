@@ -284,3 +284,72 @@ h4 {
         padding: 0 !important;
     }
 }
+
+.demo-quick-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.65rem;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.65rem;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.demo-quick-btn:hover,
+.demo-quick-btn:focus-visible {
+    background-color: #ffffff;
+    border-color: var(--lame-primary);
+    box-shadow: 0 3px 10px rgba(13, 71, 161, 0.12);
+    transform: translateY(-1px);
+}
+
+.demo-quick-btn:hover .demo-quick-arrow {
+    color: var(--lame-primary) !important;
+    transform: translateX(2px);
+}
+
+.demo-quick-arrow {
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.demo-quick-icon {
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+}
+
+.demo-quick-sub {
+    font-size: 0.72rem;
+    line-height: 1.2;
+}
+
+.demo-accent-admin {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.demo-accent-accueil {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.demo-accent-technicien {
+    background-color: #e0f2fe;
+    color: #0369a1;
+}
+
+.demo-accent-biologiste {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.demo-accent-patient {
+    background-color: #f3e8ff;
+    color: #7e22ce;
+}
