@@ -17,6 +17,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
@@ -52,12 +54,15 @@ public class SecurityConfig {
         csrfRequestHandler.setCsrfRequestAttributeName(null);
 
         http
+            .securityContext(sc -> sc
+                .securityContextRepository(securityContextRepository())
+            )
             .csrf(csrf -> csrf
                 .csrfTokenRepository(csrfTokenRepository())
                 .csrfTokenRequestHandler(csrfRequestHandler)
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/css/**", "/js/**", "/images/**", "/login", "/erreur/**", "/error").permitAll()
+                .requestMatchers("/css/**", "/js/**", "/images/**", "/login", "/login/demo", "/erreur/**", "/error").permitAll()
                 .requestMatchers("/espace-patient/**").hasRole("PATIENT")
                 .requestMatchers("/utilisateurs/**").hasRole("ADMIN")
                 .requestMatchers("/journal/**").hasAnyRole("BIOLOGISTE", "ADMIN")
@@ -102,6 +107,11 @@ public class SecurityConfig {
     }
 
     @Bean
+    public SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
+    @Bean
     public AccessDeniedHandler customAccessDeniedHandler() {
         AccessDeniedHandlerImpl defaultHandler = new AccessDeniedHandlerImpl();
         defaultHandler.setErrorPage("/erreur/403");
@@ -111,7 +121,7 @@ public class SecurityConfig {
                 String uri = request.getRequestURI();
                 Authentication auth = SecurityContextHolder.getContext().getAuthentication();
                 boolean anonymous = auth == null || auth instanceof AnonymousAuthenticationToken || !auth.isAuthenticated();
-                if (uri.endsWith("/login") || uri.endsWith("/logout") || anonymous) {
+                if (uri.endsWith("/login") || uri.endsWith("/login/demo") || uri.endsWith("/logout") || anonymous) {
                     response.sendRedirect(request.getContextPath() + "/login?expired=true");
                     return;
                 }

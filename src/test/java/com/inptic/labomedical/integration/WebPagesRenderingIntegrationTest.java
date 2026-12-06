@@ -1,6 +1,7 @@
 package com.inptic.labomedical.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -17,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -119,5 +121,59 @@ class WebPagesRenderingIntegrationTest {
                     .andExpect(status().is3xxRedirection())
                     .andExpect(redirectedUrl(entry.getValue()));
         }
+    }
+
+    @Test
+    void accesRapideDemo_enUnClicPourLesSixProfils_connecteEtRedirigeCorrectement() throws Exception {
+        Pattern csrfPattern = Pattern.compile("name=\"_csrf\"\\s+value=\"([^\"]+)\"");
+        Map<String, String> profils = Map.of(
+                "admin", "/dashboard",
+                "accueil", "/dashboard",
+                "technicien", "/dashboard",
+                "biologiste", "/dashboard",
+                "patient1", "/espace-patient",
+                "patient2", "/espace-patient"
+        );
+
+        for (Map.Entry<String, String> entry : profils.entrySet()) {
+            MvcResult loginPage = mockMvc.perform(get("/login"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("/login/demo")))
+                    .andExpect(content().string(containsString("value=\"" + entry.getKey() + "\"")))
+                    .andReturn();
+
+            Cookie xsrfCookie = loginPage.getResponse().getCookie("XSRF-TOKEN");
+            Matcher matcher = csrfPattern.matcher(loginPage.getResponse().getContentAsString());
+            assertThat(matcher.find()).isTrue();
+            String csrfToken = matcher.group(1);
+
+            MvcResult quickLogin = mockMvc.perform(post("/login/demo")
+                            .cookie(xsrfCookie)
+                            .param("username", entry.getKey())
+                            .param("_csrf", csrfToken))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl(entry.getValue()))
+                    .andReturn();
+
+            MockHttpSession session = (MockHttpSession) quickLogin.getRequest().getSession(false);
+            assertThat(session).isNotNull();
+
+            mockMvc.perform(get(entry.getValue()).session(session))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString(entry.getKey())));
+        }
+
+        // Un identifiant hors liste blanche démo est refusé proprement
+        MvcResult loginPage = mockMvc.perform(get("/login")).andReturn();
+        Cookie xsrfCookie = loginPage.getResponse().getCookie("XSRF-TOKEN");
+        Matcher matcher = csrfPattern.matcher(loginPage.getResponse().getContentAsString());
+        assertThat(matcher.find()).isTrue();
+
+        mockMvc.perform(post("/login/demo")
+                        .cookie(xsrfCookie)
+                        .param("username", "inconnu")
+                        .param("_csrf", matcher.group(1)))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?error=true"));
     }
 }
